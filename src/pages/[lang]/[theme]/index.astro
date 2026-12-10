@@ -1,0 +1,29 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+import { SITE, THEMES } from '../../../site.config.mjs';
+import { slugOf } from '../../../lib/slug.js';
+
+export function getStaticPaths() {
+  return SITE.langs.flatMap((lang) =>
+    THEMES.filter((t) => t.active).map((t) => ({ params: { lang, theme: t.id }, props: { t } }))
+  );
+}
+const { lang, theme } = Astro.params;
+const { t } = Astro.props;
+const posts = (await getCollection('articles', (a) => a.data.lang === lang && a.data.theme === theme && !a.data.draft))
+  .sort((a, b) => +b.data.date - +a.data.date);
+---
+<Base lang={lang} theme={theme} title={t.title} description={t.blurb}>
+  <section class="hero">
+    <h1>{t.title}</h1>
+    <p>{t.blurb}</p>
+  </section>
+  {posts.length === 0 ? <p class="empty">Nothing here yet. The first articles are on the way.</p> : (
+    <ul class="list">
+      {posts.map((a) => (
+        <li><a href={`/${lang}/${theme}/${slugOf(a)}/`}>{a.data.title}</a><p>{a.data.description}</p></li>
+      ))}
+    </ul>
+  )}
+</Base>

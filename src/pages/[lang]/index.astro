@@ -1,0 +1,41 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+import { SITE, THEMES } from '../../site.config.mjs';
+import { slugOf } from '../../lib/slug.js';
+
+export function getStaticPaths() {
+  return SITE.langs.map((lang) => ({ params: { lang } }));
+}
+const { lang } = Astro.params;
+const posts = (await getCollection('articles', (a) => a.data.lang === lang && !a.data.draft))
+  .sort((a, b) => +b.data.date - +a.data.date)
+  .slice(0, 8);
+---
+<Base lang={lang}>
+  <section class="hero">
+    <h1>{SITE.name}</h1>
+    <p>{SITE.tagline}</p>
+  </section>
+  <section class="doors">
+    {THEMES.map((t) =>
+      t.active ? (
+        <a class="door" data-theme={t.id} href={`/${lang}/${t.id}/`}>
+          <h3>{t.title}</h3><p>{t.blurb}</p>
+        </a>
+      ) : (
+        <div class="door soon" data-theme={t.id}>
+          <h3>{t.title}</h3><p>{t.blurb} Opening soon.</p>
+        </div>
+      )
+    )}
+  </section>
+  <h2>Latest</h2>
+  {posts.length === 0 ? <p class="empty">No articles yet.</p> : (
+    <ul class="list">
+      {posts.map((a) => (
+        <li><a href={`/${lang}/${a.data.theme}/${slugOf(a)}/`}>{a.data.title}</a><p>{a.data.description}</p></li>
+      ))}
+    </ul>
+  )}
+</Base>

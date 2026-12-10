@@ -1,0 +1,34 @@
+---
+import '../styles/global.css';
+import { SITE, THEMES } from '../site.config.mjs';
+const { title, description = SITE.tagline, theme = 'portal', lang = SITE.defaultLang } = Astro.props;
+const fullTitle = title ? `${title} | ${SITE.name}` : SITE.name;
+const canonical = new URL(Astro.url.pathname, SITE.url).href;
+---
+<!doctype html>
+<html lang={lang} data-theme={theme}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:type" content="website" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=Pirata+One&family=Rye&family=Uncial+Antiqua&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <header class="top wrap">
+      <a class="brand" href={`/${lang}/`}>{SITE.name}</a>
+      <nav>
+        {THEMES.filter((t) => t.active).map((t) => <a href={`/${lang}/${t.id}/`}>{t.title}</a>)}
+      </nav>
+    </header>
+    <main class="wrap"><slot /></main>
+    <footer class="wrap">&copy; {new Date().getFullYear()} {SITE.name}</footer>
+  </body>
+</html>
