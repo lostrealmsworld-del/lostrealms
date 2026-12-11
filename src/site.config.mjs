@@ -1,8 +1,8 @@
 // ГЛАВНЫЙ ФАЙЛ НАСТРОЕК. Название и адрес меняются здесь, в одном месте.
 export const SITE = {
-  name: 'Realms',                          // рабочее название, сменим позже
-  tagline: 'Dark myths, forgotten worlds and the people who lived in them.',
-  url: 'https://lostrealms.lostrealms-world.workers.dev', // временный адрес, потом заменим на свой домен
+  name: 'Myth Autopsy',
+  tagline: 'We dissect the myths of history. Cause of death included.',
+  url: 'https://lostrealms.lostrealms-world.workers.dev', // временный адрес, меняем на новый после переезда
   email: '',                               // впиши почту проекта: она покажется на странице Contact
   defaultLang: 'en',
   langs: ['en'],                           // потом добавим 'ru', 'pl'
