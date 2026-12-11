@@ -3,7 +3,7 @@ export const SITE = {
   name: 'Realms',                          // рабочее название, сменим позже
   tagline: 'Dark myths, forgotten worlds and the people who lived in them.',
   url: 'https://lostrealms.lostrealms-world.workers.dev', // временный адрес, потом заменим на свой домен
-  email: '',    lostrealms.world@gmail.com   // впиши почту проекта: она покажется на странице Contact
+  email: '',                               // впиши почту проекта: она покажется на странице Contact
   defaultLang: 'en',
   langs: ['en'],                           // потом добавим 'ru', 'pl'
 };
