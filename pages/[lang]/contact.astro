@@ -1,0 +1,12 @@
+---
+import Base from '../../layouts/Base.astro';
+import { SITE } from '../../site.config.mjs';
+export function getStaticPaths() { return SITE.langs.map((lang) => ({ params: { lang } })); }
+const { lang } = Astro.params;
+---
+<Base lang={lang} title="Contact" description="How to contact the site.">
+  <article class="prose">
+    <h1>Contact</h1>
+    {SITE.email ? <p>Write to us at <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p> : <p>Contact details will appear here soon.</p>}
+  </article>
+</Base>

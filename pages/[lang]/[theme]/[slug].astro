@@ -1,0 +1,25 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { getCollection, render } from 'astro:content';
+import Divider from '../../../components/Divider.astro';
+import { slugOf } from '../../../lib/slug.js';
+
+export async function getStaticPaths() {
+  const all = await getCollection('articles', (a) => !a.data.draft);
+  return all.map((entry) => ({
+    params: { lang: entry.data.lang, theme: entry.data.theme, slug: slugOf(entry) },
+    props: { entry },
+  }));
+}
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+---
+<Base lang={d.lang} theme={d.theme} title={d.title} description={d.description}>
+  <article class="prose">
+    <h1>{d.title}</h1>
+    <p class="meta">{d.date.toISOString().slice(0, 10)}</p>
+    {d.theme === 'vikings' && <Divider />}
+    <Content />
+  </article>
+</Base>

@@ -1,0 +1,52 @@
+:root, [data-theme='portal'] { --bg:#0f1012; --fg:#e6e0d2; --muted:#9a958a; --accent:#c8a45c; --line:#2a2b2e; --head:'Cinzel',Georgia,serif; }
+[data-theme='vikings'] { --bg:#0c1115; --fg:#dfe6ea; --muted:#8d9aa3; --accent:#8fb3c4; --line:#233039; --head:'Uncial Antiqua',Georgia,serif; }
+[data-theme='pirates'] { --bg:#0a1620; --fg:#ecdfc4; --muted:#93a0a6; --accent:#d9a441; --line:#1f3442; --head:'Pirata One',Georgia,serif; }
+[data-theme='cowboys'] { --bg:#1c130c; --fg:#f0e1c8; --muted:#a99578; --accent:#e0974a; --line:#3a2a1c; --head:'Rye',Georgia,serif; }
+
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body { margin:0; color:var(--fg); font:1.125rem/1.7 'Crimson Pro',Georgia,serif;
+  background: radial-gradient(ellipse at 50% -10%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 55%), var(--bg); }
+h1,h2,h3,.brand { font-family:var(--head); font-weight:400; line-height:1.15; }
+a { color:var(--accent); }
+a:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+.wrap { max-width:68rem; margin:0 auto; padding:0 1.25rem; }
+
+.top { display:flex; flex-wrap:wrap; gap:.75rem 1.5rem; justify-content:space-between; align-items:baseline; padding-top:1.1rem; padding-bottom:1.1rem; border-bottom:1px solid var(--line); }
+.brand { font-size:1.6rem; text-decoration:none; color:var(--fg); }
+.top nav { display:flex; gap:1.25rem; }
+.top nav a { text-decoration:none; }
+footer { padding:2.5rem 1.25rem; color:var(--muted); font-size:.95rem; }
+
+.hero { padding:4rem 0 2.5rem; }
+.hero h1 { font-size:clamp(2.6rem,8vw,5rem); margin:0 0 1rem; color:var(--accent); }
+.hero p { max-width:36rem; color:var(--muted); font-size:1.25rem; margin:0; }
+
+.doors { display:grid; grid-template-columns:repeat(auto-fit,minmax(15rem,1fr)); gap:1rem; margin:1.5rem 0 3rem; }
+.door { display:block; padding:1.5rem; background:var(--bg); color:var(--fg); border:1px solid var(--accent); text-decoration:none; }
+.door h3 { margin:0 0 .5rem; font-size:1.8rem; color:var(--accent); }
+.door p { margin:0; color:var(--muted); }
+a.door:hover { background:color-mix(in srgb, var(--accent) 10%, var(--bg)); }
+.door.soon { border:1px dashed var(--line); }
+.door.soon h3 { color:var(--muted); }
+
+.list { list-style:none; padding:0; margin:1rem 0 3rem; max-width:44rem; }
+.list li { padding:1rem 0; border-bottom:1px solid var(--line); }
+.list a { font-family:var(--head); font-size:1.5rem; text-decoration:none; }
+.list p { margin:.3rem 0 0; color:var(--muted); }
+.meta { color:var(--muted); font-size:.95rem; }
+.empty { color:var(--muted); max-width:36rem; }
+
+.prose { max-width:40rem; padding:2.5rem 0 3rem; }
+.prose h1 { font-size:clamp(2rem,6vw,3.2rem); color:var(--accent); margin:0 0 .5rem; }
+.prose h2 { font-size:1.8rem; margin:2rem 0 .5rem; }
+.prose img { max-width:100%; height:auto; }
+
+[data-theme='vikings'] body { background: linear-gradient(rgba(12,17,21,.88), rgba(12,17,21,.94)), url('/images/vikings-wood.webp') center top / 420px auto, var(--bg); }
+.banner { margin:1.5rem 0 0; min-height:clamp(14rem,42vw,26rem); display:flex; align-items:flex-end; border:1px solid var(--line);
+  background: linear-gradient(180deg, transparent 35%, var(--bg) 100%), var(--img) center / cover; }
+.banner .hero { padding:1rem 1.25rem 1.5rem; }
+.divider { display:block; width:min(100%,50rem); height:auto; margin:2rem auto; mix-blend-mode:screen; }
+.door.has-img { min-height:11rem; display:flex; flex-direction:column; justify-content:flex-end;
+  background: linear-gradient(180deg, rgba(0,0,0,.15), rgba(0,0,0,.88)), var(--img) center / cover; }
+.foot { display:flex; gap:1.25rem; margin-bottom:.75rem; }
