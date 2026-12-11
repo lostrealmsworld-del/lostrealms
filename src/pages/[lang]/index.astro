@@ -20,7 +20,7 @@ const posts = (await getCollection('articles', (a) => a.data.lang === lang && !a
   <section class="doors">
     {THEMES.map((t) =>
       t.active ? (
-        <a class="door" data-theme={t.id} href={`/${lang}/${t.id}/`}>
+        <a class={t.banner ? 'door has-img' : 'door'} data-theme={t.id} href={`/${lang}/${t.id}/`} style={t.banner ? `--img:url(${t.banner})` : undefined}>
           <h3>{t.title}</h3><p>{t.blurb}</p>
         </a>
       ) : (

@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import { SITE, THEMES } from '../site.config.mjs';
+import Divider from '../components/Divider.astro';
 const { title, description = SITE.tagline, theme = 'portal', lang = SITE.defaultLang } = Astro.props;
 const fullTitle = title ? `${title} | ${SITE.name}` : SITE.name;
 const canonical = new URL(Astro.url.pathname, SITE.url).href;
@@ -29,6 +30,9 @@ const canonical = new URL(Astro.url.pathname, SITE.url).href;
       </nav>
     </header>
     <main class="wrap"><slot /></main>
-    <footer class="wrap">&copy; {new Date().getFullYear()} {SITE.name}</footer>
+    {theme === 'vikings' && <Divider />}
+    <footer class="wrap">
+      <nav class="foot"><a href={`/${lang}/about/`}>About</a><a href={`/${lang}/contact/`}>Contact</a><a href={`/${lang}/privacy/`}>Privacy</a></nav>
+      &copy; {new Date().getFullYear()} {SITE.name}</footer>
   </body>
 </html>

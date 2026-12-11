@@ -2,6 +2,7 @@
 import Base from '../../../layouts/Base.astro';
 import { getCollection } from 'astro:content';
 import { SITE, THEMES } from '../../../site.config.mjs';
+import Divider from '../../../components/Divider.astro';
 import { slugOf } from '../../../lib/slug.js';
 
 export function getStaticPaths() {
@@ -15,10 +16,14 @@ const posts = (await getCollection('articles', (a) => a.data.lang === lang && a.
   .sort((a, b) => +b.data.date - +a.data.date);
 ---
 <Base lang={lang} theme={theme} title={t.title} description={t.blurb}>
-  <section class="hero">
-    <h1>{t.title}</h1>
-    <p>{t.blurb}</p>
-  </section>
+  {t.banner ? (
+    <section class="banner" style={`--img:url(${t.banner})`}>
+      <div class="hero"><h1>{t.title}</h1><p>{t.blurb}</p></div>
+    </section>
+  ) : (
+    <section class="hero"><h1>{t.title}</h1><p>{t.blurb}</p></section>
+  )}
+  {theme === 'vikings' && <Divider />}
   {posts.length === 0 ? <p class="empty">Nothing here yet. The first articles are on the way.</p> : (
     <ul class="list">
       {posts.map((a) => (
