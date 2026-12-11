@@ -4,7 +4,7 @@ description: Overlapping oak planks, a shallow hull and a side-mounted steering 
 lang: en
 theme: vikings
 date: 2026-12-10
-draft: false
+draft: true
 ---
 A Viking longship was built from the keel up. Shipwrights split oak logs along the grain, which gave planks that bent without breaking, and fixed them in overlapping rows held together with iron rivets. This clinker construction made the hull light and flexible, so it could ride the swell instead of fighting it.
 
