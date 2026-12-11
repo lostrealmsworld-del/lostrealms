@@ -1,6 +1,7 @@
 ---
 import Base from '../../../layouts/Base.astro';
 import { getCollection, render } from 'astro:content';
+import { THEMES } from '../../../site.config.mjs';
 import Divider from '../../../components/Divider.astro';
 import { slugOf } from '../../../lib/slug.js';
 
@@ -14,13 +15,20 @@ export async function getStaticPaths() {
 const { entry } = Astro.props;
 const { Content } = await render(entry);
 const d = entry.data;
+const themeTitle = THEMES.find((x) => x.id === d.theme)?.title ?? d.theme;
 ---
 <Base lang={d.lang} theme={d.theme} title={d.title} description={d.description} image={d.image}>
   <article class="prose">
+    <p class="meta"><a href={`/${d.lang}/`}>Home</a> / <a href={`/${d.lang}/${d.theme}/`}>{themeTitle}</a></p>
     <h1>{d.title}</h1>
     <p class="meta">{d.date.toISOString().slice(0, 10)}</p>
     {d.image && <img src={d.image} alt={d.imageAlt ?? ''} width="1344" height="756" />}
     {d.theme === 'vikings' && <Divider />}
     <Content />
+    {d.theme === 'vikings' && (
+      <a class="door" href={`/${d.lang}/vikings/name-generator/`} style="margin-top:2.5rem">
+        <h3>Your turn: what was your fate?</h3><p>Get your Viking name, rank and grim end.</p>
+      </a>
+    )}
   </article>
 </Base>

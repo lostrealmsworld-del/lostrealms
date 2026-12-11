@@ -25,10 +25,14 @@ const posts = (await getCollection('articles', (a) => a.data.lang === lang && a.
   )}
   {theme === 'vikings' && <Divider />}
   {theme === 'vikings' && (
-    <a class="door" href={`/${lang}/vikings/name-generator/`} style="margin-bottom:2rem">
-      <h3>Viking Name Generator</h3><p>Find your name, rank and grim fate.</p>
-    </a>
+    <section>
+      <h2>Play</h2>
+      <a class="door" href={`/${lang}/vikings/name-generator/`} style="margin-bottom:2rem">
+        <h3>Viking Name Generator</h3><p>Find your name, rank and grim fate.</p>
+      </a>
+    </section>
   )}
+  <h2>Stories</h2>
   {posts.length === 0 ? <p class="empty">Nothing here yet. The first articles are on the way.</p> : (
     <ul class="list">
       {posts.map((a) => (
