@@ -15,10 +15,11 @@ const { entry } = Astro.props;
 const { Content } = await render(entry);
 const d = entry.data;
 ---
-<Base lang={d.lang} theme={d.theme} title={d.title} description={d.description}>
+<Base lang={d.lang} theme={d.theme} title={d.title} description={d.description} image={d.image}>
   <article class="prose">
     <h1>{d.title}</h1>
     <p class="meta">{d.date.toISOString().slice(0, 10)}</p>
+    {d.image && <img src={d.image} alt={d.imageAlt ?? ''} width="1344" height="756" />}
     {d.theme === 'vikings' && <Divider />}
     <Content />
   </article>

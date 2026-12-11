@@ -2,9 +2,10 @@
 import '../styles/global.css';
 import { SITE, THEMES } from '../site.config.mjs';
 import Divider from '../components/Divider.astro';
-const { title, description = SITE.tagline, theme = 'portal', lang = SITE.defaultLang } = Astro.props;
+const { title, description = SITE.tagline, theme = 'portal', lang = SITE.defaultLang, image } = Astro.props;
 const fullTitle = title ? `${title} | ${SITE.name}` : SITE.name;
 const canonical = new URL(Astro.url.pathname, SITE.url).href;
+const ogImage = image ? new URL(image, SITE.url).href : null;
 ---
 <!doctype html>
 <html lang={lang} data-theme={theme}>
@@ -18,6 +19,8 @@ const canonical = new URL(Astro.url.pathname, SITE.url).href;
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:type" content="website" />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    {ogImage && <meta name="twitter:card" content="summary_large_image" />}
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=Pirata+One&family=Rye&family=Uncial+Antiqua&display=swap" rel="stylesheet" />

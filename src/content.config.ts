@@ -10,6 +10,8 @@ const articles = defineCollection({
     theme: z.string(),
     date: z.coerce.date(),
     slug: z.string().optional(),
+    image: z.string().optional(),
+    imageAlt: z.string().optional(),
     draft: z.boolean().default(false),
   }),
 });

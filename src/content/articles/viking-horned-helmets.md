@@ -5,6 +5,8 @@ lang: en
 theme: vikings
 date: 2026-12-11
 slug: did-vikings-wear-horned-helmets
+image: /images/horned-helmets.webp
+imageAlt: A Viking warrior in a plain iron helmet stands on a misty shore, a horned helmet lying in the mud beside him
 draft: false
 ---
 Picture a Viking. Whatever your brain just produced, it probably has horns on its head. Your brain was misled, and the culprit was a costume designer with a deadline.
