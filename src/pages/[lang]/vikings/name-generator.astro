@@ -1,0 +1,80 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { SITE } from '../../../site.config.mjs';
+export function getStaticPaths() { return SITE.langs.map((lang) => ({ params: { lang } })); }
+const { lang } = Astro.params;
+---
+<Base lang={lang} theme="vikings" title="Viking Name Generator" description="Enter your name and get a Viking name, a rank, a homeland and a grim fate. Free, no sign-up, and easy to share.">
+  <article class="prose">
+    <h1>Viking Name Generator</h1>
+    <p>Type your name and the sagas will decide who you were in the Viking Age. Same name, same fate, so you can compare with friends.</p>
+    <form id="f" class="gen">
+      <label>Your name <input id="n" maxlength="30" autocomplete="off" placeholder="e.g. Alex" /></label>
+      <div class="opts">
+        <label><input type="radio" name="g" value="m" checked /> Son of</label>
+        <label><input type="radio" name="g" value="f" /> Daughter of</label>
+      </div>
+      <div class="opts"><button type="submit">Reveal my Viking name</button><button type="button" id="r" class="alt">Random</button></div>
+    </form>
+    <div id="out" class="result" hidden aria-live="polite">
+      <p id="full" class="full"></p>
+      <p><strong>Rank:</strong> <span id="rank"></span></p>
+      <p><strong>Homeland:</strong> <span id="home"></span></p>
+      <p><strong>Fate:</strong> <span id="fate"></span></p>
+      <button type="button" id="sh">Share my fate</button>
+    </div>
+    <h2>How Viking names really worked</h2>
+    <p>People usually had one given name. To tell two Bjorns apart, you added your father's name plus "son" or "dottir", so Bjorn, son of Halfdan, became Bjorn Halfdansson. A nickname could follow, and some stuck for centuries: Harald Bluetooth, Sweyn Forkbeard, Ivar the Boneless.</p>
+    <p>The structure here is authentic. The nicknames are our jokes, though real Viking bynames were often just as unkind.</p>
+  </article>
+  <script>
+    const L = {
+      m: ['Bjorn','Ragnar','Ivar','Sigurd','Ulf','Halfdan','Gunnar','Thorfinn','Eirik','Leif','Harald','Olaf','Hakon','Orm','Torstein','Gorm','Hrolf','Kolbein'],
+      f: ['Astrid','Freydis','Sigrid','Ingrid','Gudrun','Thora','Ragnhild','Helga','Aslaug','Runa','Solveig','Yrsa','Gunhild','Estrid','Ragna','Sunniva','Thyra','Dagny'],
+      by: ['the Eventually Brave','the Well-Rested','Who Argued With the Sea','the Mildly Concerned','Keeper of Grudges','the Overconfident','Who Forgot the Oars','the Last to Wake','Ale-Bearer','Defender of the Last Loaf','the Unbothered','Bane of Small Goats','the Reluctant','the Frequently Lost','Who Trusted the Map'],
+      rank: ['Thrall','Karl','Karl','Huskarl','Huskarl','Skald','Jarl'],
+      home: ['Ashfjord','Blackwater','Stormholm','Greyvik','Ravenness','Frostvale','Ironfell','Wolfhaven','Mistholm','Coldstrand','Oakenvik','Gallowsfjord'],
+      fate: ['Lost an argument with a goat.','Died of old age, to the quiet disappointment of the ancestors.','Fell off a longship and was never fully forgiven.','Choked on an ambitious feast.','Was outlived by the boat.','Got lost on a river and settled there out of embarrassment.','Became legendary for a battle mostly watched from a distance.','Vanished at sea, which everyone agreed was fair.','Survived every raid, then tripped on the way home.','Left a saga so long that nobody finished it.','Was asked politely to join the gods, and accepted.']
+    };
+    const h = (s) => { let x = 2166136261; for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619); } return x >>> 0; };
+    const pick = (a, k, seed) => a[h(seed + '|' + k) % a.length];
+    const $ = (id) => document.getElementById(id);
+    function make(name, g) {
+      const seed = (name.trim() ? name.trim().toLowerCase() : String(Math.random())) + '|' + g;
+      const first = pick(g === 'f' ? L.f : L.m, 'first', seed);
+      const father = pick(L.m, 'father', seed);
+      const full = first + ' ' + father + (g === 'f' ? 'sdottir' : 'sson') + ', ' + pick(L.by, 'by', seed);
+      return { full, rank: pick(L.rank, 'rank', seed), home: pick(L.home, 'home', seed), fate: pick(L.fate, 'fate', seed) };
+    }
+    function show(name, g, keepUrl) {
+      const r = make(name, g);
+      $('full').textContent = r.full; $('rank').textContent = r.rank; $('home').textContent = r.home; $('fate').textContent = r.fate;
+      $('out').hidden = false; $('out').dataset.full = r.full;
+      if (name.trim() && !keepUrl) { try { history.replaceState(null, '', '?n=' + encodeURIComponent(name.trim()) + '&g=' + g); } catch (e) {} }
+    }
+    const gv = () => document.querySelector('input[name=g]:checked').value;
+    $('f').addEventListener('submit', (e) => { e.preventDefault(); show($('n').value, gv()); });
+    $('r').addEventListener('click', () => { $('n').value = ''; show('', gv(), true); });
+    $('sh').addEventListener('click', async () => {
+      const text = 'My Viking name is ' + $('out').dataset.full + '. Find yours:';
+      try {
+        if (navigator.share) await navigator.share({ title: 'Viking Name Generator', text, url: location.href });
+        else { await navigator.clipboard.writeText(text + ' ' + location.href); $('sh').textContent = 'Copied!'; }
+      } catch (e) {}
+    });
+    const q = new URLSearchParams(location.search);
+    if (q.get('n')) { $('n').value = q.get('n').slice(0, 30); if (q.get('g') === 'f') document.querySelector('input[value=f]').checked = true; show($('n').value, gv(), true); }
+  </script>
+</Base>
+<style>
+  .gen { display: grid; gap: 1rem; margin: 1.5rem 0 2rem; }
+  .gen label { display: grid; gap: .4rem; }
+  .gen input[type=text], .gen input:not([type]) { font: inherit; padding: .7rem .8rem; background: var(--bg); color: var(--fg); border: 1px solid var(--accent); }
+  .opts { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
+  .opts label { display: inline-flex; gap: .4rem; align-items: center; }
+  button { font: inherit; padding: .7rem 1.1rem; background: var(--accent); color: var(--bg); border: 0; cursor: pointer; }
+  button.alt { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+  .result { border: 1px solid var(--accent); padding: 1.25rem; margin: 0 0 2rem; }
+  .result p { margin: .4rem 0; }
+  .full { font-family: var(--head); font-size: 1.7rem; color: var(--accent); line-height: 1.2; }
+</style>
