@@ -1,0 +1,10 @@
+{
+  "name": "Myth Autopsy",
+  "tagline": "We dissect the myths of history. Cause of death included.",
+  "url": "https://myth-autopsy.pages.dev",
+  "themes": [
+    { "id": "vikings", "title": "Vikings", "blurb": "Longships, gods and the ash-grey north.", "active": true, "banner": "/images/vikings-banner.webp" },
+    { "id": "pirates", "title": "Pirates", "blurb": "Black flags, storms and buried silver.", "active": false },
+    { "id": "cowboys", "title": "Cowboys", "blurb": "Dust, rails and the last frontier.", "active": false }
+  ]
+}

@@ -1,16 +1,14 @@
-// ГЛАВНЫЙ ФАЙЛ НАСТРОЕК. Название и адрес меняются здесь, в одном месте.
+// Название, слоган, адрес и темы теперь лежат в src/data/site.json
+// и редактируются в админке (раздел «Настройки сайта»).
+import data from './data/site.json';
+
 export const SITE = {
-  name: 'Myth Autopsy',
-  tagline: 'We dissect the myths of history. Cause of death included.',
-  url: 'https://myth-autopsy.pages.dev',       // бесплатный адрес; при покупке домена заменим здесь
-  email: '',                               // оставим пустым: вместо почты будет форма обращения
+  name: data.name,
+  tagline: data.tagline,
+  url: data.url,
+  email: '',
   defaultLang: 'en',
-  langs: ['en'],                           // потом добавим 'ru', 'pl'
+  langs: ['en'], // потом добавим 'ru', 'pl'
 };
 
-// Темы портала. active:false = показывается как «скоро».
-export const THEMES = [
-  { id: 'vikings', title: 'Vikings', blurb: 'Longships, gods and the ash-grey north.', active: true, banner: '/images/vikings-banner.webp' },
-  { id: 'pirates', title: 'Pirates', blurb: 'Black flags, storms and buried silver.', active: false },
-  { id: 'cowboys', title: 'Cowboys', blurb: 'Dust, rails and the last frontier.', active: false },
-];
+export const THEMES = data.themes;

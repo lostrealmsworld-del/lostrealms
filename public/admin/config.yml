@@ -19,5 +19,28 @@ collections:
       - { label: Тема, name: theme, widget: select, options: [vikings, pirates, cowboys] }
       - { label: Дата, name: date, widget: datetime }
       - { label: Адрес страницы (необязательно, латиницей), name: slug, widget: string, required: false }
+      - { label: Картинка (путь, например /images/name.webp), name: image, widget: string, required: false }
+      - { label: Описание картинки (alt), name: imageAlt, widget: string, required: false }
       - { label: Черновик (не публиковать), name: draft, widget: boolean, default: false }
       - { label: Текст, name: body, widget: markdown }
+
+  - name: settings
+    label: Настройки сайта
+    files:
+      - name: site
+        label: Название, слоган, темы
+        file: src/data/site.json
+        format: json
+        fields:
+          - { label: Название сайта, name: name, widget: string }
+          - { label: Слоган, name: tagline, widget: string }
+          - { label: Адрес сайта (https://...), name: url, widget: string }
+          - label: Темы
+            name: themes
+            widget: list
+            fields:
+              - { label: ID (латиницей), name: id, widget: string }
+              - { label: Название, name: title, widget: string }
+              - { label: Описание, name: blurb, widget: string }
+              - { label: Показывать (тема открыта), name: active, widget: boolean }
+              - { label: Баннер (путь к картинке), name: banner, widget: string, required: false }
