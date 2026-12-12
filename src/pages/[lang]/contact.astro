@@ -3,10 +3,46 @@ import Base from '../../layouts/Base.astro';
 import { SITE } from '../../site.config.mjs';
 export function getStaticPaths() { return SITE.langs.map((lang) => ({ params: { lang } })); }
 const { lang } = Astro.params;
+const siteKey = '0x4AAAAAAGr0bo0TfNJHrA8_';
 ---
-<Base lang={lang} title="Contact" description="How to contact the site.">
+<Base lang={lang} title="Contact" description="Send a message: questions, corrections or ideas for the next myth to dissect.">
   <article class="prose">
     <h1>Contact</h1>
-    {SITE.email ? <p>Write to us at <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p> : <p>Contact details will appear here soon.</p>}
+    <p>Questions, corrections or ideas for the next myth to dissect? Send us a message.</p>
+    <form id="cf" class="gen">
+      <label>Name <input name="name" maxlength="80" autocomplete="name" /></label>
+      <label>Email, if you would like a reply <input name="email" type="email" maxlength="120" autocomplete="email" /></label>
+      <label>Message <textarea name="message" rows="6" maxlength="3000" required></textarea></label>
+      <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp" />
+      <div class="cf-turnstile" data-sitekey={siteKey}></div>
+      <div class="opts"><button type="submit">Send message</button></div>
+      <p id="status" role="status"></p>
+    </form>
   </article>
+  <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  <script>
+    const f = document.getElementById('cf');
+    const st = document.getElementById('status');
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      st.textContent = 'Sending...';
+      const fd = new FormData(f);
+      const body = { name: fd.get('name'), email: fd.get('email'), message: fd.get('message'), website: fd.get('website'), token: fd.get('cf-turnstile-response') };
+      try {
+        const r = await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        const j = await r.json();
+        if (j.ok) { f.reset(); st.textContent = 'Thank you! Your message has arrived.'; }
+        else { st.textContent = j.error || 'Something went wrong.'; }
+      } catch { st.textContent = 'Network error. Please try again.'; }
+      if (window.turnstile) window.turnstile.reset();
+    });
+  </script>
 </Base>
+<style>
+  .gen { display: grid; gap: 1rem; margin: 1.5rem 0 2rem; }
+  .gen label { display: grid; gap: .4rem; }
+  .gen input:not(.hp), .gen textarea { font: inherit; padding: .7rem .8rem; background: var(--bg); color: var(--fg); border: 1px solid var(--accent); }
+  .hp { position: absolute; left: -9999px; }
+  .opts { display: flex; gap: 1rem; }
+  button { font: inherit; padding: .7rem 1.1rem; background: var(--accent); color: var(--bg); border: 0; cursor: pointer; }
+</style>
