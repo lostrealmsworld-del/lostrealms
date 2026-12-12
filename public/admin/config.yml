@@ -16,7 +16,7 @@ collections:
       - { label: Заголовок, name: title, widget: string }
       - { label: Описание для поиска (1-2 предложения), name: description, widget: text }
       - { label: Язык, name: lang, widget: select, options: [en, ru, pl], default: en }
-      - { label: Тема, name: theme, widget: select, options: [vikings, pirates, cowboys] }
+      - { label: Тема, name: theme, widget: select, options: [vikings, slavs, celts] }
       - { label: Дата, name: date, widget: datetime }
       - { label: Адрес страницы (необязательно, латиницей), name: slug, widget: string, required: false }
       - { label: Картинка (путь, например /images/name.webp), name: image, widget: string, required: false }
