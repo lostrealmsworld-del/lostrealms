@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../site.config.mjs';
+---
+<Base title="Page not found" description="This page does not exist.">
+  <article class="prose">
+    <h1>Page not found</h1>
+    <p>This page died of natural causes. Cause of death: broken link.</p>
+    <p><a href={`/${SITE.defaultLang}/`}>Back to the living</a></p>
+  </article>
+</Base>

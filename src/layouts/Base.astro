@@ -2,10 +2,10 @@
 import '../styles/global.css';
 import { SITE, THEMES } from '../site.config.mjs';
 import Divider from '../components/Divider.astro';
-const { title, description = SITE.tagline, theme = 'portal', lang = SITE.defaultLang, image } = Astro.props;
+const { title, description = SITE.tagline, theme = 'portal', lang = SITE.defaultLang, image, jsonld } = Astro.props;
 const fullTitle = title ? `${title} | ${SITE.name}` : SITE.name;
 const canonical = new URL(Astro.url.pathname, SITE.url).href;
-const ogImage = image ? new URL(image, SITE.url).href : null;
+const ogImage = new URL(image ?? '/images/vikings-banner.webp', SITE.url).href;
 ---
 <!doctype html>
 <html lang={lang} data-theme={theme}>
@@ -14,13 +14,18 @@ const ogImage = image ? new URL(image, SITE.url).href : null;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title={SITE.name} href="/rss.xml" />
+    <meta property="og:site_name" content={SITE.name} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:type" content="website" />
-    {ogImage && <meta property="og:image" content={ogImage} />}
-    {ogImage && <meta name="twitter:card" content="summary_large_image" />}
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {jsonld && <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />}
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=Pirata+One&family=Rye&family=Uncial+Antiqua&display=swap" rel="stylesheet" />
@@ -36,7 +41,7 @@ const ogImage = image ? new URL(image, SITE.url).href : null;
     <main class="wrap"><slot /></main>
     {theme === 'vikings' && <Divider />}
     <footer class="wrap">
-      <nav class="foot"><a href={`/${lang}/about/`}>About</a><a href={`/${lang}/contact/`}>Contact</a><a href={`/${lang}/privacy/`}>Privacy</a></nav>
+      <nav class="foot"><a href={`/${lang}/about/`}>About</a><a href={`/${lang}/contact/`}>Contact</a><a href={`/${lang}/privacy/`}>Privacy</a><a href="/rss.xml">RSS</a></nav>
       &copy; {new Date().getFullYear()} {SITE.name}</footer>
   </body>
 </html>

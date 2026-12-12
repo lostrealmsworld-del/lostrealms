@@ -1,7 +1,7 @@
 ---
 import Base from '../../../layouts/Base.astro';
 import { getCollection, render } from 'astro:content';
-import { THEMES } from '../../../site.config.mjs';
+import { SITE, THEMES } from '../../../site.config.mjs';
 import Divider from '../../../components/Divider.astro';
 import { slugOf } from '../../../lib/slug.js';
 
@@ -16,8 +16,32 @@ const { entry } = Astro.props;
 const { Content } = await render(entry);
 const d = entry.data;
 const themeTitle = THEMES.find((x) => x.id === d.theme)?.title ?? d.theme;
+const url = new URL(Astro.url.pathname, SITE.url).href;
+const jsonld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: d.title,
+    description: d.description,
+    datePublished: d.date.toISOString(),
+    inLanguage: d.lang,
+    mainEntityOfPage: url,
+    ...(d.image ? { image: new URL(d.image, SITE.url).href } : {}),
+    author: { '@type': 'Organization', name: SITE.name },
+    publisher: { '@type': 'Organization', name: SITE.name },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/${d.lang}/` },
+      { '@type': 'ListItem', position: 2, name: themeTitle, item: `${SITE.url}/${d.lang}/${d.theme}/` },
+      { '@type': 'ListItem', position: 3, name: d.title, item: url },
+    ],
+  },
+];
 ---
-<Base lang={d.lang} theme={d.theme} title={d.title} description={d.description} image={d.image}>
+<Base lang={d.lang} theme={d.theme} title={d.title} description={d.description} image={d.image} jsonld={jsonld}>
   <article class="prose">
     <p class="meta"><a href={`/${d.lang}/`}>Home</a> / <a href={`/${d.lang}/${d.theme}/`}>{themeTitle}</a></p>
     <h1>{d.title}</h1>
