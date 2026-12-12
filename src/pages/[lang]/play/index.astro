@@ -1,0 +1,20 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { SITE } from '../../../site.config.mjs';
+export function getStaticPaths() { return SITE.langs.map((lang) => ({ params: { lang } })); }
+const { lang } = Astro.params;
+---
+<Base lang={lang} title="Play" description="Free browser games and tools: Daily Verdict and the Viking Name Generator. No sign-up.">
+  <section class="hero">
+    <h1>Play</h1>
+    <p>Free games and tools. No sign-up, no downloads.</p>
+  </section>
+  <section class="doors">
+    <a class="door" href={`/${lang}/play/daily-verdict/`}>
+      <h3>Daily Verdict</h3><p>Three claims a day. Myth, fact or disputed? Build a streak.</p>
+    </a>
+    <a class="door" data-theme="vikings" href={`/${lang}/vikings/name-generator/`}>
+      <h3>Viking Name Generator</h3><p>Find your name, rank and grim fate.</p>
+    </a>
+  </section>
+</Base>
