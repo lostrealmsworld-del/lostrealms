@@ -2,8 +2,8 @@
 export const SITE = {
   name: 'Myth Autopsy',
   tagline: 'We dissect the myths of history. Cause of death included.',
-  url: 'https://lostrealms.lostrealms-world.workers.dev', // временный адрес, меняем на новый после переезда
-  email: '',                               // впиши почту проекта: она покажется на странице Contact
+  url: 'https://myth-autopsy.pages.dev',       // бесплатный адрес; при покупке домена заменим здесь
+  email: '',                               // оставим пустым: вместо почты будет форма обращения
   defaultLang: 'en',
   langs: ['en'],                           // потом добавим 'ru', 'pl'
 };
