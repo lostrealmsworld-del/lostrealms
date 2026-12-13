@@ -20,6 +20,7 @@ const slug = slugOf(entry);
 // An image named after the article address is picked up automatically: public/images/<slug>.webp
 const image = d.image ?? (existsSync(`public/images/${slug}.webp`) ? `/images/${slug}.webp` : undefined);
 const themeTitle = THEMES.find((x) => x.id === d.theme)?.title ?? d.theme;
+const KIND = { autopsy: 'Myth Autopsy', annals: 'The Annals', bestiary: 'Bestiary' };
 const url = new URL(Astro.url.pathname, SITE.url).href;
 const related = (await getCollection('articles', (a) => !a.data.draft && a.data.theme === d.theme && a.data.lang === d.lang && a.id !== entry.id))
   .sort((a, b) => +b.data.date - +a.data.date)
@@ -47,14 +48,26 @@ const jsonld = [
     ],
   },
 ];
+const dateStr = d.date.toISOString().slice(0, 10);
 ---
 <Base lang={d.lang} theme={d.theme} title={d.title} description={d.description} image={image} jsonld={jsonld}>
-  <article class="prose">
-    <p class="meta"><a href={`/${d.lang}/`}>Home</a> / <a href={`/${d.lang}/${d.theme}/`}>{themeTitle}</a></p>
-    <h1>{d.title}</h1>
-    <p class="meta">{d.date.toISOString().slice(0, 10)}</p>
-    {image && <img src={image} alt={d.imageAlt ?? d.title} width="1344" height="756" />}
-    {d.theme === 'vikings' && <Divider />}
+  <p class="meta crumbs"><a href={`/${d.lang}/`}>Home</a> / <a href={`/${d.lang}/${d.theme}/`}>{themeTitle}</a></p>
+  {image ? (
+    <header class="a-hero">
+      <img src={image} alt={d.imageAlt ?? d.title} width="1344" height="756" fetchpriority="high" />
+      <div class="a-hero-text">
+        <span class="a-kind">{KIND[d.kind]} &middot; {dateStr}</span>
+        <h1>{d.title}</h1>
+      </div>
+    </header>
+  ) : (
+    <header class="a-plain">
+      <span class="a-kind">{KIND[d.kind]} &middot; {dateStr}</span>
+      <h1>{d.title}</h1>
+    </header>
+  )}
+  {d.theme === 'vikings' && <Divider />}
+  <article class={`prose kind-${d.kind}`}>
     <Content />
     {d.theme === 'vikings' && (
       <a class="door" href={`/${d.lang}/vikings/name-generator/`} style="margin-top:2.5rem">
@@ -66,10 +79,30 @@ const jsonld = [
         <h2>Read next</h2>
         <ul class="list">
           {related.map((a) => (
-            <li><a href={`/${a.data.lang}/${a.data.theme}/${slugOf(a)}/`}>{a.data.title}</a><p>{a.data.description}</p></li>
+            <li><span class="meta" style="display:block">{KIND[a.data.kind]}</span><a href={`/${a.data.lang}/${a.data.theme}/${slugOf(a)}/`}>{a.data.title}</a><p>{a.data.description}</p></li>
           ))}
         </ul>
       </section>
     )}
   </article>
 </Base>
+<style is:global>
+  .crumbs { margin: 1.25rem 0 0; }
+  .a-hero { position: relative; margin: .75rem 0 0; border: 1px solid var(--line); overflow: hidden; }
+  .a-hero img { display: block; width: 100%; height: auto; }
+  .a-hero-text { position: absolute; inset: auto 0 0 0; padding: 4rem 1.5rem 1.4rem; background: linear-gradient(180deg, transparent, rgba(4, 7, 9, .93)); }
+  .a-hero h1 { margin: .2rem 0 0; font-size: clamp(1.6rem, 5vw, 3.1rem); color: #fff; text-shadow: 0 2px 14px rgba(0, 0, 0, .75); max-width: 46rem; }
+  .a-kind { color: var(--accent); font-size: .95rem; }
+  .a-plain { max-width: 40rem; margin: 1.5rem auto 0; }
+  .a-plain h1 { margin: .2rem 0 0; font-size: clamp(2rem, 6vw, 3.2rem); color: var(--accent); }
+  @media (max-width: 640px) { .a-hero-text { position: static; background: var(--bg); padding: 1rem 0 0; } .a-hero h1 { text-shadow: none; color: var(--accent); } }
+  .prose { margin-inline: auto; padding-top: 1.5rem; }
+  .prose blockquote { border-left: 3px solid var(--accent); margin: 1.5rem 0; padding: .25rem 0 .25rem 1.25rem; font-family: var(--head); font-size: 1.3rem; line-height: 1.4; }
+  .prose figure { margin: 2rem -1rem; }
+  .prose figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); }
+  .prose figcaption { color: var(--muted); font-size: .95rem; font-style: italic; text-align: center; margin-top: .5rem; }
+  .prose h2#quick-facts + ul { list-style: none; padding: 1rem 1.25rem; margin: 1rem 0 1.5rem; border: 1px solid var(--accent); background: color-mix(in srgb, var(--accent) 7%, var(--bg)); }
+  .prose h2#quick-facts + ul li { margin: .45rem 0; }
+  .prose h2#verdict + p { border: 2px solid var(--accent); padding: .9rem 1.1rem; font-family: var(--head); font-size: 1.2rem; line-height: 1.4; margin: 1rem 0 1.5rem; transform: rotate(-.4deg); }
+  .kind-annals > p:first-of-type::first-letter { font-family: var(--head); float: left; font-size: 3.7rem; line-height: .8; padding: .35rem .55rem 0 0; color: var(--accent); }
+</style>
