@@ -32,8 +32,10 @@ const { lang } = Astro.params;
     <noscript><p>This game needs JavaScript.</p></noscript>
   </article>
   <script>
-    import claims from '../../../data/claims.json';
+    import base from '../../../data/claims.json';
+    import extra from '../../../data/claims-2.json';
     import { dayNumber, localDateStr, pickIds, nextStreak, shareText } from '../../../lib/daily.js';
+    const claims = [...base, ...extra];
     const KEY = 'ma_daily_v1';
     const $ = (id) => document.getElementById(id);
     const today = localDateStr();
