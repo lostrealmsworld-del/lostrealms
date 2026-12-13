@@ -3,6 +3,7 @@ title: "The Annals: How the Gods Chained the Wolf"
 description: A grim retelling of the binding of Fenrir from the Prose Edda, told by a tired mercenary scribe who writes down the stories he does not believe.
 lang: en
 theme: vikings
+kind: annals
 date: 2026-12-13
 slug: annals-how-the-gods-chained-the-wolf
 draft: false
