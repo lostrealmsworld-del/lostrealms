@@ -14,9 +14,9 @@ const { lang, theme } = Astro.params;
 const { t } = Astro.props;
 const all = (await getCollection('articles', (a) => a.data.lang === lang && a.data.theme === theme && !a.data.draft))
   .sort((a, b) => +b.data.date - +a.data.date);
-const stories = all.filter((a) => a.data.kind !== 'bestiary');
-const beasts = all.filter((a) => a.data.kind === 'bestiary');
-const KIND = { autopsy: 'Myth Autopsy', annals: 'The Annals', bestiary: 'Bestiary' };
+const stories = all.filter((a) => a.data.kind === 'autopsy');
+const annalsCount = all.filter((a) => a.data.kind === 'annals').length;
+const beastCount = all.filter((a) => a.data.kind === 'bestiary').length;
 ---
 <Base lang={lang} theme={theme} title={t.title} description={t.blurb}>
   {t.banner ? (
@@ -39,18 +39,15 @@ const KIND = { autopsy: 'Myth Autopsy', annals: 'The Annals', bestiary: 'Bestiar
   {stories.length === 0 ? <p class="empty">Nothing here yet. The first articles are on the way.</p> : (
     <ul class="list">
       {stories.map((a) => (
-        <li><span class="meta" style="display:block">{KIND[a.data.kind]}</span><a href={`/${lang}/${theme}/${slugOf(a)}/`}>{a.data.title}</a><p>{a.data.description}</p></li>
+        <li><a href={`/${lang}/${theme}/${slugOf(a)}/`}>{a.data.title}</a><p>{a.data.description}</p></li>
       ))}
     </ul>
   )}
-  {beasts.length > 0 && (
-    <section>
-      <h2>Bestiary</h2>
-      <ul class="list">
-        {beasts.map((a) => (
-          <li><a href={`/${lang}/${theme}/${slugOf(a)}/`}>{a.data.title}</a><p>{a.data.description}</p></li>
-        ))}
-      </ul>
-    </section>
-  )}
+  <section>
+    <h2>Explore</h2>
+    <div class="doors">
+      <a class="door" href={`/${lang}/annals/`}><h3>The Annals</h3><p>{annalsCount} retold {annalsCount === 1 ? 'legend' : 'legends'}, read in order.</p></a>
+      <a class="door" href={`/${lang}/bestiary/`}><h3>Bestiary</h3><p>{beastCount} {beastCount === 1 ? 'creature' : 'creatures'} dissected.</p></a>
+    </div>
+  </section>
 </Base>

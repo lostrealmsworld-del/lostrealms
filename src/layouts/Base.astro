@@ -37,6 +37,8 @@ const ogImage = new URL(image ?? '/images/vikings-banner.webp', SITE.url).href;
       <a class="brand" href={`/${lang}/`}>{SITE.name}</a>
       <nav>
         {THEMES.filter((t) => t.active).map((t) => <a href={`/${lang}/${t.id}/`}>{t.title}</a>)}
+        <a href={`/${lang}/annals/`}>Annals</a>
+        <a href={`/${lang}/bestiary/`}>Bestiary</a>
         <a href={`/${lang}/play/`}>Play</a>
       </nav>
     </header>

@@ -1,0 +1,27 @@
+---
+const { items = [] } = Astro.props;
+---
+<ul class="cards">
+  {items.map((i) => (
+    <li data-theme={i.theme}>
+      <a href={i.href}>
+        {i.img ? <img src={i.img} alt="" width="1344" height="756" loading="lazy" /> : <div class="ph"></div>}
+        <span class="lab">{i.label}</span>
+        <strong>{i.title}</strong>
+        <span class="desc">{i.desc}</span>
+      </a>
+    </li>
+  ))}
+</ul>
+<style>
+  .cards { list-style: none; padding: 0; margin: 1rem 0 2.5rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 1rem; }
+  .cards li { border: 1px solid var(--line); background: var(--bg); }
+  .cards a { display: flex; flex-direction: column; gap: .35rem; height: 100%; color: var(--fg); text-decoration: none; padding-bottom: 1rem; }
+  .cards a:hover { background: color-mix(in srgb, var(--accent) 8%, var(--bg)); }
+  .cards img, .ph { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; margin-bottom: .4rem; }
+  .ph { background: linear-gradient(135deg, var(--line), var(--bg)); }
+  .lab, .strong, strong, .desc { padding: 0 1rem; }
+  .lab { color: var(--muted); font-size: .9rem; }
+  strong { font-family: var(--head); font-weight: 400; font-size: 1.3rem; line-height: 1.2; color: var(--accent); }
+  .desc { color: var(--muted); font-size: 1rem; line-height: 1.5; }
+</style>
