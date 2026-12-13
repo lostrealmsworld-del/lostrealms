@@ -1,6 +1,6 @@
 ---
 title: "Draugr: the Norse Undead Who Would Not Stay Buried"
-description: The draugr is the walking corpse of the Icelandic sagas: blue-black, heavy, strong and hard to bury. What the sources say, and what Tolkien and Skyrim added.
+description: "The draugr is the walking corpse of the Icelandic sagas: blue-black, heavy, strong and hard to bury. What the sources say, and what Tolkien and Skyrim added."
 lang: en
 theme: vikings
 kind: bestiary
