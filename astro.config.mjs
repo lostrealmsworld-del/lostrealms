@@ -5,5 +5,6 @@ import { SITE } from './src/site.config.mjs';
 export default defineConfig({
   site: SITE.url,
   trailingSlash: 'always',
-  integrations: [sitemap()],
+  // the bare root only redirects to /en/, so it stays out of the sitemap
+  integrations: [sitemap({ filter: (page) => page !== `${SITE.url}/` })],
 });
