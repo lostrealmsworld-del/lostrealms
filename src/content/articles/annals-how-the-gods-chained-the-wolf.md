@@ -4,6 +4,7 @@ description: A grim retelling of the binding of Fenrir from the Prose Edda, told
 lang: en
 theme: vikings
 kind: annals
+order: 4
 date: 2026-12-13
 slug: annals-how-the-gods-chained-the-wolf
 draft: false
