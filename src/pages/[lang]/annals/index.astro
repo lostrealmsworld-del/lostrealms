@@ -9,7 +9,7 @@ import { slugOf } from '../../../lib/slug.js';
 export function getStaticPaths() { return SITE.langs.map((lang) => ({ params: { lang } })); }
 const { lang } = Astro.params;
 const all = (await getCollection('articles', (a) => a.data.lang === lang && a.data.kind === 'annals' && !a.data.draft))
-  .sort((a, b) => +a.data.date - +b.data.date);
+  .sort((a, b) => (a.data.order ?? 999) - (b.data.order ?? 999) || +a.data.date - +b.data.date);
 const groups = THEMES.map((t) => ({
   t,
   items: all.filter((a) => a.data.theme === t.id).map((a, i) => {

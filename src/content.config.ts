@@ -9,6 +9,7 @@ const articles = defineCollection({
     lang: z.string().default('en'),
     theme: z.string(),
     kind: z.enum(['autopsy', 'annals', 'bestiary']).default('autopsy'),
+    order: z.number().optional(),
     date: z.coerce.date(),
     slug: z.string().optional(),
     image: z.string().optional(),
