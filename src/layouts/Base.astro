@@ -2,9 +2,15 @@
 import '../styles/global.css';
 import { SITE, THEMES } from '../site.config.mjs';
 import Divider from '../components/Divider.astro';
-const { title, description = SITE.tagline, theme = 'portal', lang = SITE.defaultLang, image, jsonld } = Astro.props;
+import { LANG_NAMES, t } from '../i18n/ui.js';
+const { title, description = SITE.tagline, theme = 'portal', lang = SITE.defaultLang, image, jsonld, alternates } = Astro.props;
 const fullTitle = title ? `${title} | ${SITE.name}` : SITE.name;
 const canonical = new URL(Astro.url.pathname, SITE.url).href;
+// Language versions of this page: an explicit list (articles) or the same path in every site language (static pages).
+const rest = Astro.url.pathname.replace(new RegExp(`^/${lang}(?=/|$)`), '');
+const alts = alternates ?? SITE.langs.map((l) => ({ lang: l, href: `/${l}${rest || '/'}` }));
+const showAlts = alts.length > 1;
+const xdef = alts.find((a) => a.lang === SITE.defaultLang) ?? alts[0];
 const ogImage = new URL(image ?? '/images/vikings-banner.webp', SITE.url).href;
 ---
 <!doctype html>
@@ -17,6 +23,8 @@ const ogImage = new URL(image ?? '/images/vikings-banner.webp', SITE.url).href;
     <meta name="description" content={description} />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href={canonical} />
+    {showAlts && alts.map((a) => <link rel="alternate" hreflang={a.lang} href={new URL(a.href, SITE.url).href} />)}
+    {showAlts && <link rel="alternate" hreflang="x-default" href={new URL(xdef.href, SITE.url).href} />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="alternate" type="application/rss+xml" title={SITE.name} href="/rss.xml" />
     <meta property="og:site_name" content={SITE.name} />
@@ -36,16 +44,21 @@ const ogImage = new URL(image ?? '/images/vikings-banner.webp', SITE.url).href;
     <header class="top wrap">
       <a class="brand" href={`/${lang}/`}>{SITE.name}</a>
       <nav>
-        {THEMES.filter((t) => t.active).map((t) => <a href={`/${lang}/${t.id}/`}>{t.title}</a>)}
-        <a href={`/${lang}/annals/`}>Annals</a>
-        <a href={`/${lang}/bestiary/`}>Bestiary</a>
-        <a href={`/${lang}/play/`}>Play</a>
+        {THEMES.filter((x) => x.active).map((x) => <a href={`/${lang}/${x.id}/`}>{x.title}</a>)}
+        <a href={`/${lang}/annals/`}>{t(lang, 'annals')}</a>
+        <a href={`/${lang}/bestiary/`}>{t(lang, 'bestiary')}</a>
+        <a href={`/${lang}/play/`}>{t(lang, 'play')}</a>
       </nav>
     </header>
     <main class="wrap"><slot /></main>
     {theme === 'vikings' && <Divider />}
     <footer class="wrap">
-      <nav class="foot"><a href={`/${lang}/about/`}>About</a><a href={`/${lang}/contact/`}>Contact</a><a href={`/${lang}/privacy/`}>Privacy</a><a href="/rss.xml">RSS</a></nav>
+      <nav class="foot"><a href={`/${lang}/about/`}>{t(lang, 'about')}</a><a href={`/${lang}/contact/`}>{t(lang, 'contact')}</a><a href={`/${lang}/privacy/`}>{t(lang, 'privacy')}</a><a href="/rss.xml">RSS</a></nav>
+      {showAlts && (
+        <nav class="foot" aria-label={t(lang, 'language')}>
+          {alts.map((a) => a.lang === lang ? <span aria-current="true">{LANG_NAMES[a.lang] ?? a.lang}</span> : <a href={a.href} hreflang={a.lang} lang={a.lang}>{LANG_NAMES[a.lang] ?? a.lang}</a>)}
+        </nav>
+      )}
       &copy; {new Date().getFullYear()} {SITE.name}</footer>
   </body>
 </html>

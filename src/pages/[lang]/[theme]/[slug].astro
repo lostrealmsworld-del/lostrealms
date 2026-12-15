@@ -5,6 +5,7 @@ import { getCollection, render } from 'astro:content';
 import { SITE, THEMES } from '../../../site.config.mjs';
 import Divider from '../../../components/Divider.astro';
 import { slugOf } from '../../../lib/slug.js';
+import { t } from '../../../i18n/ui.js';
 
 export async function getStaticPaths() {
   const all = await getCollection('articles', (a) => !a.data.draft);
@@ -25,6 +26,10 @@ const url = new URL(Astro.url.pathname, SITE.url).href;
 const related = (await getCollection('articles', (a) => !a.data.draft && a.data.theme === d.theme && a.data.lang === d.lang && a.id !== entry.id))
   .sort((a, b) => +b.data.date - +a.data.date)
   .slice(0, 3);
+// Translations of this article share one translationKey in their front matter.
+const alts = d.translationKey
+  ? (await getCollection('articles', (a) => !a.data.draft && a.data.translationKey === d.translationKey)).map((a) => ({ lang: a.data.lang, href: `/${a.data.lang}/${a.data.theme}/${slugOf(a)}/` }))
+  : [];
 const jsonld = [
   {
     '@context': 'https://schema.org',
@@ -50,8 +55,8 @@ const jsonld = [
 ];
 const dateStr = d.date.toISOString().slice(0, 10);
 ---
-<Base lang={d.lang} theme={d.theme} title={d.title} description={d.description} image={image} jsonld={jsonld}>
-  <p class="meta crumbs"><a href={`/${d.lang}/`}>Home</a> / <a href={`/${d.lang}/${d.theme}/`}>{themeTitle}</a></p>
+<Base lang={d.lang} theme={d.theme} title={d.title} description={d.description} image={image} jsonld={jsonld} alternates={alts}>
+  <p class="meta crumbs"><a href={`/${d.lang}/`}>{t(d.lang, 'home')}</a> / <a href={`/${d.lang}/${d.theme}/`}>{themeTitle}</a></p>
   {image ? (
     <header class="a-hero">
       <img src={image} alt={d.imageAlt ?? d.title} width="1344" height="756" fetchpriority="high" />
@@ -76,7 +81,7 @@ const dateStr = d.date.toISOString().slice(0, 10);
     )}
     {related.length > 0 && (
       <section>
-        <h2>Read next</h2>
+        <h2>{t(d.lang, 'readNext')}</h2>
         <ul class="list">
           {related.map((a) => (
             <li><span class="meta" style="display:block">{KIND[a.data.kind]}</span><a href={`/${a.data.lang}/${a.data.theme}/${slugOf(a)}/`}>{a.data.title}</a><p>{a.data.description}</p></li>
