@@ -1,5 +1,6 @@
-// Название, слоган, адрес и темы теперь лежат в src/data/site.json
+// Название, слоган, адрес и темы лежат в src/data/site.json
 // и редактируются в админке (раздел «Настройки сайта»).
+import { existsSync } from 'node:fs';
 import data from './data/site.json';
 
 export const SITE = {
@@ -8,7 +9,11 @@ export const SITE = {
   url: data.url,
   email: '',
   defaultLang: 'en',
-  langs: ['en'], // потом добавим 'ru', 'pl'
+  langs: ['en'], // потом добавим 'uk', 'ru', 'pl'
 };
 
-export const THEMES = data.themes;
+// Баннер темы подхватывается сам: достаточно положить файл public/images/<id>-banner.webp
+export const THEMES = data.themes.map((t) => ({
+  ...t,
+  banner: t.banner ?? (existsSync(`public/images/${t.id}-banner.webp`) ? `/images/${t.id}-banner.webp` : undefined),
+}));

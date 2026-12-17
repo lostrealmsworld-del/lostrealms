@@ -35,7 +35,9 @@ const { lang } = Astro.params;
     import base from '../../../data/claims.json';
     import extra from '../../../data/claims-2.json';
     import { dayNumber, localDateStr, pickIds, nextStreak, shareText } from '../../../lib/daily.js';
-    const claims = [...base, ...extra];
+    // Every file in src/data/claims-extra/ is added to the pool automatically.
+    const more = Object.values(import.meta.glob('../../../data/claims-extra/*.json', { eager: true, import: 'default' })).flat();
+    const claims = [...base, ...extra, ...more];
     const KEY = 'ma_daily_v1';
     const $ = (id) => document.getElementById(id);
     const today = localDateStr();
