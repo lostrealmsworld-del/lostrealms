@@ -1,10 +1,16 @@
 {
   "name": "Myth Autopsy",
   "tagline": "We dissect the myths of history. Cause of death included.",
+  "taglines": {
+    "uk": "Ми розтинаємо міфи історії. Причина смерті у комплекті."
+  },
   "url": "https://myth-autopsy.pages.dev",
   "themes": [
-    { "id": "vikings", "title": "Vikings", "blurb": "Longships, gods and the ash-grey north.", "active": true, "banner": "/images/vikings-banner.webp" },
-    { "id": "slavs", "title": "Slavs", "blurb": "Forest spirits, thunder gods and what the chroniclers really wrote down.", "active": true },
-    { "id": "celts", "title": "Celts", "blurb": "Druids, bog bodies and a great deal of later invention.", "active": false }
+    { "id": "vikings", "title": "Vikings", "blurb": "Longships, gods and the ash-grey north.", "active": true, "langs": ["en"], "banner": "/images/vikings-banner.webp" },
+    {
+      "id": "slavs", "title": "Slavs", "blurb": "Forest spirits, thunder gods and what the chroniclers really wrote down.", "active": true, "langs": ["en", "uk"],
+      "i18n": { "uk": { "title": "Слов’яни", "blurb": "Лісові духи, громовержці й те, що літописці справді записали." } }
+    },
+    { "id": "celts", "title": "Celts", "blurb": "Druids, bog bodies and a great deal of later invention.", "active": false, "langs": ["en"] }
   ]
 }

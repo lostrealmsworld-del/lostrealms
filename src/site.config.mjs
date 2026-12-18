@@ -6,10 +6,12 @@ import data from './data/site.json';
 export const SITE = {
   name: data.name,
   tagline: data.tagline,
+  taglineFor: (lang) => (data.taglines && data.taglines[lang]) || data.tagline,
   url: data.url,
   email: '',
   defaultLang: 'en',
-  langs: ['en'], // потом добавим 'uk', 'ru', 'pl'
+  // Языки сайта. 'uk' добавляется, когда готовы все страницы этого языка.
+  langs: ['en'],
 };
 
 // Баннер темы подхватывается сам: достаточно положить файл public/images/<id>-banner.webp
@@ -17,3 +19,7 @@ export const THEMES = data.themes.map((t) => ({
   ...t,
   banner: t.banner ?? (existsSync(`public/images/${t.id}-banner.webp`) ? `/images/${t.id}-banner.webp` : undefined),
 }));
+
+// Темы, доступные на языке, с переводом названия и описания.
+export const themesFor = (lang) =>
+  THEMES.filter((t) => (t.langs || ['en']).includes(lang)).map((t) => ({ ...t, ...((t.i18n && t.i18n[lang]) || {}) }));

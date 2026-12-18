@@ -1,42 +1,43 @@
 ---
 import Base from '../../../layouts/Base.astro';
 import { getCollection } from 'astro:content';
-import { SITE, THEMES } from '../../../site.config.mjs';
+import { SITE, themesFor } from '../../../site.config.mjs';
 import Divider from '../../../components/Divider.astro';
 import { slugOf } from '../../../lib/slug.js';
+import { t } from '../../../i18n/ui.js';
 
 export function getStaticPaths() {
   return SITE.langs.flatMap((lang) =>
-    THEMES.filter((t) => t.active).map((t) => ({ params: { lang, theme: t.id }, props: { t } }))
+    themesFor(lang).filter((x) => x.active).map((x) => ({ params: { lang, theme: x.id }, props: { th: x } }))
   );
 }
 const { lang, theme } = Astro.params;
-const { t } = Astro.props;
+const { th } = Astro.props;
 const all = (await getCollection('articles', (a) => a.data.lang === lang && a.data.theme === theme && !a.data.draft))
   .sort((a, b) => +b.data.date - +a.data.date);
 const stories = all.filter((a) => a.data.kind === 'autopsy');
 const annalsCount = all.filter((a) => a.data.kind === 'annals').length;
 const beastCount = all.filter((a) => a.data.kind === 'bestiary').length;
 ---
-<Base lang={lang} theme={theme} title={t.title} description={t.blurb}>
-  {t.banner ? (
-    <section class="banner" style={`--img:url(${t.banner})`}>
-      <div class="hero"><h1>{t.title}</h1><p>{t.blurb}</p></div>
+<Base lang={lang} theme={theme} title={th.title} description={th.blurb}>
+  {th.banner ? (
+    <section class="banner" style={`--img:url(${th.banner})`}>
+      <div class="hero"><h1>{th.title}</h1><p>{th.blurb}</p></div>
     </section>
   ) : (
-    <section class="hero"><h1>{t.title}</h1><p>{t.blurb}</p></section>
+    <section class="hero"><h1>{th.title}</h1><p>{th.blurb}</p></section>
   )}
   {theme === 'vikings' && <Divider />}
   {theme === 'vikings' && (
     <section>
-      <h2>Play</h2>
+      <h2>{t(lang, 'play')}</h2>
       <a class="door" href={`/${lang}/vikings/name-generator/`} style="margin-bottom:2rem">
         <h3>Viking Name Generator</h3><p>Find your name, rank and grim fate.</p>
       </a>
     </section>
   )}
-  <h2>Stories</h2>
-  {stories.length === 0 ? <p class="empty">Nothing here yet. The first articles are on the way.</p> : (
+  <h2>{t(lang, 'stories')}</h2>
+  {stories.length === 0 ? <p class="empty">{t(lang, 'noStories')}</p> : (
     <ul class="list">
       {stories.map((a) => (
         <li><a href={`/${lang}/${theme}/${slugOf(a)}/`}>{a.data.title}</a><p>{a.data.description}</p></li>
@@ -44,10 +45,10 @@ const beastCount = all.filter((a) => a.data.kind === 'bestiary').length;
     </ul>
   )}
   <section>
-    <h2>Explore</h2>
+    <h2>{t(lang, 'explore')}</h2>
     <div class="doors">
-      <a class="door" href={`/${lang}/annals/`}><h3>The Annals</h3><p>{annalsCount} retold {annalsCount === 1 ? 'legend' : 'legends'}, read in order.</p></a>
-      <a class="door" href={`/${lang}/bestiary/`}><h3>Bestiary</h3><p>{beastCount} {beastCount === 1 ? 'creature' : 'creatures'} dissected.</p></a>
+      <a class="door" href={`/${lang}/annals/`}><h3>{t(lang, 'annalsTitle')}</h3><p>{t(lang, 'annalsCard')(annalsCount)}</p></a>
+      <a class="door" href={`/${lang}/bestiary/`}><h3>{t(lang, 'bestiaryTitle')}</h3><p>{t(lang, 'bestiaryCard')(beastCount)}</p></a>
     </div>
   </section>
 </Base>

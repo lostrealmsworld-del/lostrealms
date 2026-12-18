@@ -3,36 +3,37 @@ import { existsSync } from 'node:fs';
 import Base from '../../../layouts/Base.astro';
 import CardGrid from '../../../components/CardGrid.astro';
 import { getCollection } from 'astro:content';
-import { SITE, THEMES } from '../../../site.config.mjs';
+import { SITE, themesFor } from '../../../site.config.mjs';
 import { slugOf } from '../../../lib/slug.js';
+import { t } from '../../../i18n/ui.js';
 
 export function getStaticPaths() { return SITE.langs.map((lang) => ({ params: { lang } })); }
 const { lang } = Astro.params;
 const all = (await getCollection('articles', (a) => a.data.lang === lang && a.data.kind === 'bestiary' && !a.data.draft))
-  .sort((a, b) => a.data.title.localeCompare(b.data.title));
-const groups = THEMES.map((t) => ({
-  t,
-  items: all.filter((a) => a.data.theme === t.id).map((a) => {
+  .sort((a, b) => a.data.title.localeCompare(b.data.title, lang));
+const groups = themesFor(lang).map((x) => ({
+  th: x,
+  items: all.filter((a) => a.data.theme === x.id).map((a) => {
     const s = slugOf(a);
     return {
       theme: a.data.theme,
       href: `/${lang}/${a.data.theme}/${s}/`,
       img: a.data.image ?? (existsSync(`public/images/${s}.webp`) ? `/images/${s}.webp` : null),
-      label: t.title,
+      label: x.title,
       title: a.data.title,
       desc: a.data.description,
     };
   }),
 })).filter((g) => g.items.length);
 ---
-<Base lang={lang} title="Bestiary" description="A field guide to the monsters of myth: what the sources say, what was added later, and how to survive.">
+<Base lang={lang} title={t(lang, 'bestiaryTitle')} description={t(lang, 'bestiaryDesc')}>
   <section class="hero">
-    <h1>Bestiary</h1>
-    <p>A field guide to the monsters of myth: what the sources say, what was added later, and how to survive.</p>
+    <h1>{t(lang, 'bestiaryTitle')}</h1>
+    <p>{t(lang, 'bestiaryLead')}</p>
   </section>
-  {groups.length === 0 ? <p class="empty">The first entries are on the way.</p> : groups.map((g) => (
+  {groups.length === 0 ? <p class="empty">{t(lang, 'bestiaryEmpty')}</p> : groups.map((g) => (
     <section>
-      <h2>{g.t.title}</h2>
+      <h2>{g.th.title}</h2>
       <CardGrid items={g.items} />
     </section>
   ))}

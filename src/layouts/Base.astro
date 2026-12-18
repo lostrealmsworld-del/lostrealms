@@ -1,10 +1,11 @@
 ---
 import '../styles/global.css';
 import '../styles/themes-extra.css';
-import { SITE, THEMES } from '../site.config.mjs';
+import { SITE, themesFor } from '../site.config.mjs';
 import Divider from '../components/Divider.astro';
 import { LANG_NAMES, t } from '../i18n/ui.js';
-const { title, description = SITE.tagline, theme = 'portal', lang = SITE.defaultLang, image, jsonld, alternates } = Astro.props;
+const { title, theme = 'portal', lang = SITE.defaultLang, image, jsonld, alternates } = Astro.props;
+const description = Astro.props.description ?? SITE.taglineFor(lang);
 const fullTitle = title ? `${title} | ${SITE.name}` : SITE.name;
 const canonical = new URL(Astro.url.pathname, SITE.url).href;
 // Language versions of this page: an explicit list (articles) or the same path in every site language (static pages).
@@ -45,7 +46,7 @@ const ogImage = new URL(image ?? '/images/vikings-banner.webp', SITE.url).href;
     <header class="top wrap">
       <a class="brand" href={`/${lang}/`}>{SITE.name}</a>
       <nav>
-        {THEMES.filter((x) => x.active).map((x) => <a href={`/${lang}/${x.id}/`}>{x.title}</a>)}
+        {themesFor(lang).filter((x) => x.active).map((x) => <a href={`/${lang}/${x.id}/`}>{x.title}</a>)}
         <a href={`/${lang}/annals/`}>{t(lang, 'annals')}</a>
         <a href={`/${lang}/bestiary/`}>{t(lang, 'bestiary')}</a>
         <a href={`/${lang}/play/`}>{t(lang, 'play')}</a>
