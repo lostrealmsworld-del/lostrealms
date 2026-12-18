@@ -1,0 +1,97 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { SITE } from '../../../site.config.mjs';
+export function getStaticPaths() { return SITE.langs.map((lang) => ({ params: { lang } })); }
+const { lang } = Astro.params;
+---
+<Base lang={lang} theme="slavs" title="Which Slavic Spirit Are You?" description="Six questions, five spirits from Slavic folklore. Find out whether you are a domovoi, a leshy, a vodyanoy, a rusalka or Baba Yaga.">
+  <article class="prose">
+    <h1>Which Slavic Spirit Are You?</h1>
+    <p>Six questions, five spirits from East Slavic folklore. No sign-up.</p>
+    <div id="quiz" class="card">
+      <p class="meta" id="step"></p>
+      <p class="q" id="q"></p>
+      <div class="answers" id="answers"></div>
+    </div>
+    <div id="result" class="card" hidden>
+      <p class="meta">Your spirit is</p>
+      <p class="rname" id="rname"></p>
+      <p id="rtext"></p>
+      <p><a id="rlink" href="#">Read the full bestiary entry</a></p>
+      <div class="opts"><button id="share">Share my spirit</button><button id="again" class="alt">Try again</button></div>
+    </div>
+    <noscript><p>This quiz needs JavaScript.</p></noscript>
+  </article>
+  <script>
+    const Q = [
+      { q: 'Someone leaves a gift on your doorstep. You...', a: [
+        ['Quietly accept it and keep the household running', 'd'], ['Check whether it is a trick before touching it', 'l'],
+        ['Assume it is a bribe and raise the price', 'v'], ['Tell everyone you are touched, then vanish', 'r'], ['Ask what is expected in return', 'y'] ] },
+      { q: 'Your ideal evening is...', a: [
+        ['A warm stove, porridge and everybody in bed on time', 'd'], ['A long walk with nobody following you', 'l'],
+        ['Watching other people be careless near water', 'v'], ['Dancing until the sun comes up', 'r'], ['Setting a test and watching someone try to pass it', 'y'] ] },
+      { q: 'How do you deal with people who ignore your rules?', a: [
+        ['Hide their keys until they apologise', 'd'], ['Walk them in circles until dawn', 'l'],
+        ['Let the dam give out when they are not expecting it', 'v'], ['Ask them to dance. They will understand', 'r'], ['Invite them in for dinner. It is a trap, but a fair one', 'y'] ] },
+      { q: 'Your biggest weakness is...', a: [
+        ['I cannot sleep if the house is untidy', 'd'], ['I can be made to laugh at the wrong moment', 'l'],
+        ['I hold a grudge about every mill', 'v'], ['I never quite finished what I was doing before', 'r'], ['I never let anybody leave without a task', 'y'] ] },
+      { q: 'What would you ask for in a home?', a: [
+        ['Bread and salt left out for me', 'd'], ['No fences, ever', 'l'], ['A big, deep pond', 'v'], ['A field and a river', 'r'], ['A hut that can walk', 'y'] ] },
+      { q: 'Pick a motto.', a: [
+        ['Home is wherever the stove is.', 'd'], ['Everybody gets lost eventually.', 'l'], ['Respect the water.', 'v'], ['Some things are left unfinished.', 'r'], ['Be polite, and ask the hut to turn.', 'y'] ] },
+    ];
+    const ORDER = ['d', 'l', 'v', 'r', 'y'];
+    const R = {
+      d: { name: 'Domovoi', slug: 'domovoi-house-spirit', text: 'You keep everything running and you mostly go unseen. You can be a little grumpy, and you take great offence when nobody asks your opinion before moving house.' },
+      l: { name: 'Leshy', slug: 'leshy-forest-spirit', text: 'You value your space and your forest. You are not evil, but you do not like noise, rudeness or being followed, and you have strong views on getting lost.' },
+      v: { name: 'Vodyanoy', slug: 'vodyanoy-water-spirit', text: 'You are patient, territorial and deeply wary of mills. People call you dangerous. You prefer to think of yourself as the owner of the pond.' },
+      r: { name: 'Rusalka', slug: 'rusalka-slavic-water-spirit', text: 'You are restless and haunting, and you love a good dance. Despite what the poets say, you have never needed a fish tail.' },
+      y: { name: 'Baba Yaga', slug: 'baba-yaga-slavic-witch', text: 'You set tests, you expect good manners and you reward the people who pass. Whether you help or eat the visitor depends entirely on them.' },
+    };
+    const $ = (id) => document.getElementById(id);
+    const lang = document.documentElement.lang || 'en';
+    let i = 0, score = {};
+    const shuffle = (a) => { const b = a.slice(); for (let k = b.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [b[k], b[j]] = [b[j], b[k]]; } return b; };
+    function render() {
+      $('result').hidden = true; $('quiz').hidden = false;
+      const q = Q[i];
+      $('step').textContent = 'Question ' + (i + 1) + ' of ' + Q.length;
+      $('q').textContent = q.q;
+      const box = $('answers'); box.textContent = '';
+      shuffle(q.a).forEach(([text, key]) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.textContent = text;
+        b.addEventListener('click', () => { score[key] = (score[key] || 0) + 1; i++; i < Q.length ? render() : finish(); });
+        box.appendChild(b);
+      });
+    }
+    function finish() {
+      const key = ORDER.slice().sort((a, b) => (score[b] || 0) - (score[a] || 0))[0];
+      const r = R[key];
+      $('quiz').hidden = true; $('result').hidden = false;
+      $('rname').textContent = r.name; $('rtext').textContent = r.text;
+      $('rlink').href = '/' + lang + '/slavs/' + r.slug + '/';
+      $('result').dataset.name = r.name;
+    }
+    $('again').addEventListener('click', () => { i = 0; score = {}; render(); });
+    $('share').addEventListener('click', async () => {
+      const text = 'I am a ' + $('result').dataset.name + ' in the Slavic spirit quiz. Which one are you?';
+      try {
+        if (navigator.share) await navigator.share({ text, url: location.href });
+        else { await navigator.clipboard.writeText(text + ' ' + location.href); $('share').textContent = 'Copied!'; }
+      } catch (e) {}
+    });
+    render();
+  </script>
+</Base>
+<style>
+  [hidden] { display: none !important; }
+  .card { border: 1px solid var(--accent); padding: 1.25rem; margin: 1.5rem 0; }
+  .q { font-family: var(--head); font-size: 1.5rem; line-height: 1.3; margin: .5rem 0 1.25rem; }
+  .answers { display: grid; gap: .75rem; }
+  .rname { font-family: var(--head); font-size: 2.2rem; color: var(--accent); margin: .2rem 0 .75rem; line-height: 1.1; }
+  .opts { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; }
+  button { font: inherit; text-align: left; padding: .7rem 1.1rem; background: var(--accent); color: var(--bg); border: 0; cursor: pointer; }
+  button.alt { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+</style>
