@@ -5,7 +5,7 @@ import { slugOf } from '../lib/slug.js';
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 export async function GET() {
-  const posts = (await getCollection('articles', (a) => !a.data.draft)).sort((a, b) => +b.data.date - +a.data.date);
+  const posts = (await getCollection('articles', (a) => !a.data.draft && SITE.langs.includes(a.data.lang))).sort((a, b) => +b.data.date - +a.data.date);
   const items = posts
     .map((a) => {
       const u = `${SITE.url}/${a.data.lang}/${a.data.theme}/${slugOf(a)}/`;

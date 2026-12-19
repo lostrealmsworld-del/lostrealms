@@ -2,13 +2,14 @@
 import { existsSync } from 'node:fs';
 import Base from '../../../layouts/Base.astro';
 import { getCollection, render } from 'astro:content';
-import { SITE, THEMES } from '../../../site.config.mjs';
+import { SITE, themesFor } from '../../../site.config.mjs';
 import Divider from '../../../components/Divider.astro';
 import { slugOf } from '../../../lib/slug.js';
 import { t } from '../../../i18n/ui.js';
 
+// Only languages switched on in SITE.langs are published.
 export async function getStaticPaths() {
-  const all = await getCollection('articles', (a) => !a.data.draft);
+  const all = await getCollection('articles', (a) => !a.data.draft && SITE.langs.includes(a.data.lang));
   return all.map((entry) => ({
     params: { lang: entry.data.lang, theme: entry.data.theme, slug: slugOf(entry) },
     props: { entry },
@@ -20,16 +21,16 @@ const d = entry.data;
 const slug = slugOf(entry);
 // An image named after the article address is picked up automatically: public/images/<slug>.webp
 const image = d.image ?? (existsSync(`public/images/${slug}.webp`) ? `/images/${slug}.webp` : undefined);
-const themeTitle = THEMES.find((x) => x.id === d.theme)?.title ?? d.theme;
-const KIND = { autopsy: 'Myth Autopsy', annals: 'The Annals', bestiary: 'Bestiary' };
+const themeTitle = themesFor(d.lang).find((x) => x.id === d.theme)?.title ?? d.theme;
+const KIND = { autopsy: t(d.lang, 'kind_autopsy'), annals: t(d.lang, 'kind_annals'), bestiary: t(d.lang, 'kind_bestiary') };
 const url = new URL(Astro.url.pathname, SITE.url).href;
-const related = (await getCollection('articles', (a) => !a.data.draft && a.data.theme === d.theme && a.data.lang === d.lang && a.id !== entry.id))
+const live = (a) => !a.data.draft && SITE.langs.includes(a.data.lang);
+const related = (await getCollection('articles', (a) => live(a) && a.data.theme === d.theme && a.data.lang === d.lang && a.id !== entry.id))
   .sort((a, b) => +b.data.date - +a.data.date)
   .slice(0, 3);
-// Translations of this article share one translationKey in their front matter.
-const alts = d.translationKey
-  ? (await getCollection('articles', (a) => !a.data.draft && a.data.translationKey === d.translationKey)).map((a) => ({ lang: a.data.lang, href: `/${a.data.lang}/${a.data.theme}/${slugOf(a)}/` }))
-  : [];
+// Translations of one article share the same address (slug) or the same translationKey.
+const alts = (await getCollection('articles', (a) => live(a) && a.data.theme === d.theme && (d.translationKey ? a.data.translationKey === d.translationKey : slugOf(a) === slug)))
+  .map((a) => ({ lang: a.data.lang, href: `/${a.data.lang}/${a.data.theme}/${slugOf(a)}/` }));
 const jsonld = [
   {
     '@context': 'https://schema.org',
@@ -47,7 +48,7 @@ const jsonld = [
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/${d.lang}/` },
+      { '@type': 'ListItem', position: 1, name: t(d.lang, 'home'), item: `${SITE.url}/${d.lang}/` },
       { '@type': 'ListItem', position: 2, name: themeTitle, item: `${SITE.url}/${d.lang}/${d.theme}/` },
       { '@type': 'ListItem', position: 3, name: d.title, item: url },
     ],
