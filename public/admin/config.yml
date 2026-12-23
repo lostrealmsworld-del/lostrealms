@@ -3,8 +3,12 @@ backend:
   repo: lostrealmsworld-del/lostrealms
   branch: main
 
-media_folder: public/uploads
-public_folder: /uploads
+media_folder: public/images
+public_folder: /images
+
+# пустые необязательные поля не записываются в файлы
+output:
+  omit_empty_optional_fields: true
 
 collections:
   - name: articles
@@ -15,9 +19,12 @@ collections:
     fields:
       - { label: Заголовок, name: title, widget: string }
       - { label: Описание для поиска (1-2 предложения), name: description, widget: text }
-      - { label: Язык, name: lang, widget: select, options: [en, ru, pl], default: en }
+      - { label: Язык, name: lang, widget: select, options: [en, uk], default: en }
+      - { label: Тип статьи, name: kind, widget: select, options: [autopsy, annals, bestiary], default: autopsy }
+      - { label: Номер главы (только для Анналов), name: order, widget: number, value_type: int, required: false }
+      - { label: Ключ перевода (если адрес перевода другой), name: translationKey, widget: string, required: false }
       - { label: Тема, name: theme, widget: select, options: [vikings, slavs, celts] }
-      - { label: Дата, name: date, widget: datetime }
+      - { label: Дата, name: date, widget: datetime, type: date, format: YYYY-MM-DD }
       - { label: Адрес страницы (необязательно, латиницей), name: slug, widget: string, required: false }
       - { label: Картинка (путь, например /images/name.webp), name: image, widget: string, required: false }
       - { label: Описание картинки (alt), name: imageAlt, widget: string, required: false }
@@ -34,6 +41,12 @@ collections:
         fields:
           - { label: Название сайта, name: name, widget: string }
           - { label: Слоган, name: tagline, widget: string }
+          - label: Слоган на других языках
+            name: taglines
+            widget: object
+            required: false
+            fields:
+              - { label: Украинский, name: uk, widget: string, required: false }
           - { label: Адрес сайта (https://...), name: url, widget: string }
           - label: Темы
             name: themes
@@ -44,3 +57,17 @@ collections:
               - { label: Описание, name: blurb, widget: string }
               - { label: Показывать (тема открыта), name: active, widget: boolean }
               - { label: Баннер (путь к картинке), name: banner, widget: string, required: false }
+              - { label: Языки темы, name: langs, widget: select, multiple: true, options: [en, uk], default: [en] }
+              - label: Переводы названия и описания
+                name: i18n
+                widget: object
+                required: false
+                collapsed: true
+                fields:
+                  - label: Украинский
+                    name: uk
+                    widget: object
+                    required: false
+                    fields:
+                      - { label: Название, name: title, widget: string, required: false }
+                      - { label: Описание, name: blurb, widget: string, required: false }
