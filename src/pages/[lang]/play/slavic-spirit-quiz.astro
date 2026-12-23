@@ -3,27 +3,30 @@ import Base from '../../../layouts/Base.astro';
 import { SITE } from '../../../site.config.mjs';
 export function getStaticPaths() { return SITE.langs.map((lang) => ({ params: { lang } })); }
 const { lang } = Astro.params;
+const L = (en, uk) => (lang === 'uk' ? uk : en);
 ---
-<Base lang={lang} theme="slavs" title="Which Slavic Spirit Are You?" description="Six questions, five spirits from Slavic folklore. Find out whether you are a domovoi, a leshy, a vodyanoy, a rusalka or Baba Yaga.">
+<Base lang={lang} theme="slavs" title={L('Which Slavic Spirit Are You?', 'Який ти слов’янський дух?')} description={L('Six questions, five spirits from Slavic folklore. Find out whether you are a domovoi, a leshy, a vodyanoy, a rusalka or Baba Yaga.', 'Шість запитань, п’ять духів слов’янського фольклору. Дізнайтеся, хто ви: домовик, лісовик, водяний, русалка чи Баба-Яга.')}>
   <article class="prose">
-    <h1>Which Slavic Spirit Are You?</h1>
-    <p>Six questions, five spirits from East Slavic folklore. No sign-up.</p>
+    <h1>{L('Which Slavic Spirit Are You?', 'Який ти слов’янський дух?')}</h1>
+    <p>{L('Six questions, five spirits from East Slavic folklore. No sign-up.', 'Шість запитань, п’ять духів східнослов’янського фольклору. Без реєстрації.')}</p>
     <div id="quiz" class="card">
       <p class="meta" id="step"></p>
       <p class="q" id="q"></p>
       <div class="answers" id="answers"></div>
     </div>
     <div id="result" class="card" hidden>
-      <p class="meta">Your spirit is</p>
+      <p class="meta">{L('Your spirit is', 'Ваш дух')}</p>
       <p class="rname" id="rname"></p>
       <p id="rtext"></p>
-      <p><a id="rlink" href="#">Read the full bestiary entry</a></p>
-      <div class="opts"><button id="share">Share my spirit</button><button id="again" class="alt">Try again</button></div>
+      <p><a id="rlink" href="#">{L('Read the full bestiary entry', 'Читати статтю в бестіарії')}</a></p>
+      <div class="opts"><button id="share">{L('Share my spirit', 'Поділитися')}</button><button id="again" class="alt">{L('Try again', 'Ще раз')}</button></div>
     </div>
     <noscript><p>This quiz needs JavaScript.</p></noscript>
   </article>
   <script>
-    const Q = [
+    const uk = document.documentElement.lang === 'uk';
+    const L = (en, u) => (uk ? u : en);
+    const QEN = [
       { q: 'Someone leaves a gift on your doorstep. You...', a: [
         ['Quietly accept it and keep the household running', 'd'], ['Check whether it is a trick before touching it', 'l'],
         ['Assume it is a bribe and raise the price', 'v'], ['Tell everyone you are touched, then vanish', 'r'], ['Ask what is expected in return', 'y'] ] },
@@ -41,6 +44,15 @@ const { lang } = Astro.params;
       { q: 'Pick a motto.', a: [
         ['Home is wherever the stove is.', 'd'], ['Everybody gets lost eventually.', 'l'], ['Respect the water.', 'v'], ['Some things are left unfinished.', 'r'], ['Be polite, and ask the hut to turn.', 'y'] ] },
     ];
+    const QUK = [
+      { q: 'Хтось залишив подарунок на вашому порозі. Ви...', a: [['Тихо приймете й далі дбатимете про дім', 'd'], ['Перевірите, чи це не пастка', 'l'], ['Вирішите, що це хабар, і піднімете ціну', 'v'], ['Скажете всім, що зворушені, і зникнете', 'r'], ['Запитаєте, що хочуть натомість', 'y']] },
+      { q: 'Ідеальний вечір — це...', a: [['Тепла піч, каша і всі вчасно в ліжках', 'd'], ['Довга прогулянка, і щоб ніхто не плентався слідом', 'l'], ['Дивитися, як хтось необережний біля води', 'v'], ['Танці до світанку', 'r'], ['Дати завдання й дивитися, як хтось його виконує', 'y']] },
+      { q: 'Як ви чините з тими, хто порушує ваші правила?', a: [['Ховаю ключі, доки не перепросять', 'd'], ['Вожу колами до ранку', 'l'], ['Прорву греблю, коли не чекають', 'v'], ['Запрошу потанцювати. Вони зрозуміють', 'r'], ['Покличу на вечерю. Це пастка, але чесна', 'y']] },
+      { q: 'Ваша найбільша слабкість?', a: [['Не можу спати, коли в домі безлад', 'd'], ['Мене можна розсмішити в невчасну мить', 'l'], ['Маю зуб на кожен млин', 'v'], ['Так і не закінчую те, що почали', 'r'], ['Нікого не відпускаю без завдання', 'y']] },
+      { q: 'Що вам потрібно в оселі?', a: [['Хліб і сіль, залишені для мене', 'd'], ['Жодних парканів', 'l'], ['Великий глибокий став', 'v'], ['Поле й річка', 'r'], ['Хата, що вміє ходити', 'y']] },
+      { q: 'Оберіть девіз.', a: [['Дім там, де піч.', 'd'], ['Усі колись заблукають.', 'l'], ['Поважайте воду.', 'v'], ['Дещо так і лишається незавершеним.', 'r'], ['Будьте чемні й попросіть хату повернутися.', 'y']] },
+    ];
+    const Q = uk ? QUK : QEN;
     const ORDER = ['d', 'l', 'v', 'r', 'y'];
     const R = {
       d: { name: 'Domovoi', slug: 'domovoi-house-spirit', text: 'You keep everything running and you mostly go unseen. You can be a little grumpy, and you take great offence when nobody asks your opinion before moving house.' },
@@ -49,6 +61,16 @@ const { lang } = Astro.params;
       r: { name: 'Rusalka', slug: 'rusalka-slavic-water-spirit', text: 'You are restless and haunting, and you love a good dance. Despite what the poets say, you have never needed a fish tail.' },
       y: { name: 'Baba Yaga', slug: 'baba-yaga-slavic-witch', text: 'You set tests, you expect good manners and you reward the people who pass. Whether you help or eat the visitor depends entirely on them.' },
     };
+    if (uk) {
+      const U = {
+        d: ['Домовик', 'Ви тримаєте все на собі й майже непомітні. Трохи буркотливі та дуже ображаєтеся, коли переїжджають, не спитавши вашої думки.'],
+        l: ['Лісовик', 'Ви цінуєте свій простір і свій ліс. Ви не злі, але не терпите галасу, грубощів і стеження, а щодо блукання маєте тверду позицію.'],
+        v: ['Водяний', 'Ви терплячі, ревно бережете своє й не довіряєте млинам. Вас називають небезпечним. Ви вважаєте себе просто господарем ставка.'],
+        r: ['Русалка', 'Ви неспокійні, вас важко забути, і ви любите танці. Хай що кажуть поети, риб’ячий хвіст вам ніколи не був потрібен.'],
+        y: ['Баба-Яга', 'Ви влаштовуєте випробування, чекаєте чемності й винагороджуєте тих, хто впорався. Допомогти гостю чи з’їсти його — залежить від нього.'],
+      };
+      for (const k in U) { R[k].name = U[k][0]; R[k].text = U[k][1]; }
+    }
     const $ = (id) => document.getElementById(id);
     const lang = document.documentElement.lang || 'en';
     let i = 0, score = {};
@@ -56,7 +78,7 @@ const { lang } = Astro.params;
     function render() {
       $('result').hidden = true; $('quiz').hidden = false;
       const q = Q[i];
-      $('step').textContent = 'Question ' + (i + 1) + ' of ' + Q.length;
+      $('step').textContent = L('Question ', 'Запитання ') + (i + 1) + L(' of ', ' з ') + Q.length;
       $('q').textContent = q.q;
       const box = $('answers'); box.textContent = '';
       shuffle(q.a).forEach(([text, key]) => {
@@ -76,10 +98,10 @@ const { lang } = Astro.params;
     }
     $('again').addEventListener('click', () => { i = 0; score = {}; render(); });
     $('share').addEventListener('click', async () => {
-      const text = 'I am a ' + $('result').dataset.name + ' in the Slavic spirit quiz. Which one are you?';
+      const text = L('I am a ', 'Мій дух — ') + $('result').dataset.name + L(' in the Slavic spirit quiz. Which one are you?', '. А який ваш?');
       try {
         if (navigator.share) await navigator.share({ text, url: location.href });
-        else { await navigator.clipboard.writeText(text + ' ' + location.href); $('share').textContent = 'Copied!'; }
+        else { await navigator.clipboard.writeText(text + ' ' + location.href); $('share').textContent = L('Copied!', 'Скопійовано!'); }
       } catch (e) {}
     });
     render();

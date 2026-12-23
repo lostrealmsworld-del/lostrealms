@@ -3,33 +3,34 @@ import Base from '../../../layouts/Base.astro';
 import { SITE } from '../../../site.config.mjs';
 export function getStaticPaths() { return SITE.langs.map((lang) => ({ params: { lang } })); }
 const { lang } = Astro.params;
+const L = (en, uk) => (lang === 'uk' ? uk : en);
 ---
-<Base lang={lang} title="Daily Verdict" description="Three myth-or-fact claims every day. Build a streak and share your result.">
+<Base lang={lang} title={L('Daily Verdict', 'Вердикт дня')} description={L('Three myth-or-fact claims every day. Build a streak and share your result.', 'Щодня три твердження: міф чи факт. Збирайте серію й діліться результатом.')}>
   <article class="prose">
-    <h1>Daily Verdict</h1>
-    <p>Three claims a day. Is it a myth, a fact, or still disputed? A new set arrives at midnight, your time.</p>
+    <h1>{L('Daily Verdict', 'Вердикт дня')}</h1>
+    <p>{L('Three claims a day. Is it a myth, a fact, or still disputed? A new set arrives at midnight, your time.', 'Три твердження щодня. Це міф, факт чи досі спірно? Новий набір з’являється опівночі за вашим часом.')}</p>
     <p class="meta" id="streak"></p>
     <div id="game" class="card" hidden>
       <p class="meta" id="count"></p>
       <p class="claim" id="claim"></p>
       <div class="opts" id="choices">
-        <button data-a="myth">Myth</button>
-        <button data-a="fact">Fact</button>
-        <button data-a="disputed">Disputed</button>
+        <button data-a="myth">{L('Myth', 'Міф')}</button>
+        <button data-a="fact">{L('Fact', 'Факт')}</button>
+        <button data-a="disputed">{L('Disputed', 'Спірно')}</button>
       </div>
       <div id="reveal" hidden>
         <p class="verdict" id="verdict"></p>
         <p id="why"></p>
-        <button id="next">Next claim</button>
+        <button id="next">{L('Next claim', 'Далі')}</button>
       </div>
     </div>
     <div id="done" class="card" hidden>
       <p class="verdict" id="score"></p>
       <p class="grid" id="grid"></p>
-      <button id="share">Share result</button>
-      <p class="meta">A new set arrives at midnight, your time.</p>
+      <button id="share">{L('Share result', 'Поділитися')}</button>
+      <p class="meta">{L('A new set arrives at midnight, your time.', 'Новий набір — опівночі за вашим часом.')}</p>
     </div>
-    <noscript><p>This game needs JavaScript.</p></noscript>
+    <noscript><p>{L('This game needs JavaScript.', 'Для гри потрібен JavaScript.')}</p></noscript>
   </article>
   <script>
     import base from '../../../data/claims.json';
@@ -37,41 +38,46 @@ const { lang } = Astro.params;
     import { dayNumber, localDateStr, pickIds, nextStreak, shareText } from '../../../lib/daily.js';
     // Every file in src/data/claims-extra/ is added to the pool automatically.
     const more = Object.values(import.meta.glob('../../../data/claims-extra/*.json', { eager: true, import: 'default' })).flat();
-    const claims = [...base, ...extra, ...more];
-    const KEY = 'ma_daily_v1';
+    import ukText from '../../../data/claims-uk.json';
+    const uk = document.documentElement.lang === 'uk';
+    const L = (en, u) => (uk ? u : en);
+    // Ukrainian set: translations of claims-extra/slavs.json, same order; answers come from the English file.
+    import slavs from '../../../data/claims-extra/slavs.json';
+    const claims = uk ? ukText.map(([q, why], i) => ({ q, why, a: slavs[i].a })) : [...base, ...extra, ...more];
+    const KEY = uk ? 'ma_daily_v1_uk' : 'ma_daily_v1';
     const $ = (id) => document.getElementById(id);
     const today = localDateStr();
     const n = dayNumber(today);
     const qs = pickIds(n, claims.length).map((i) => claims[i]);
-    const LABEL = { myth: 'Myth', fact: 'Fact', disputed: 'Disputed' };
+    const LABEL = { myth: L('Myth', 'Міф'), fact: L('Fact', 'Факт'), disputed: L('Disputed', 'Спірно') };
     let st = { date: '', answers: [], last: '', streak: 0, best: 0 };
     try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) st = { ...st, ...s }; } catch (e) {}
     if (st.date !== today) { st.date = today; st.answers = []; }
     const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
     const results = () => qs.map((q, i) => st.answers[i] === q.a);
     function streakLine() {
-      $('streak').textContent = st.streak ? 'Streak: ' + st.streak + (st.streak === 1 ? ' day' : ' days') + ' \u00b7 Best: ' + st.best : 'Play today to start a streak.';
+      $('streak').textContent = st.streak ? L('Streak: ' + st.streak + (st.streak === 1 ? ' day' : ' days') + ' \u00b7 Best: ', 'Днів поспіль: ' + st.streak + ' \u00b7 Рекорд: ') + st.best : L('Play today to start a streak.', 'Зіграйте сьогодні, щоб почати серію.');
     }
     function showQ() {
       const i = st.answers.length;
       if (i >= qs.length) return showDone();
       $('done').hidden = true; $('game').hidden = false; $('reveal').hidden = true; $('choices').hidden = false;
-      $('count').textContent = 'Claim ' + (i + 1) + ' of ' + qs.length + ' \u00b7 Daily #' + n;
+      $('count').textContent = L('Claim ', 'Твердження ') + (i + 1) + L(' of ', ' з ') + qs.length + L(' \u00b7 Daily #', ' \u00b7 Випуск №') + n;
       $('claim').textContent = qs[i].q;
     }
     function answer(a) {
       const i = st.answers.length, q = qs[i], ok = a === q.a;
       st.answers.push(a); save();
       $('choices').hidden = true; $('reveal').hidden = false;
-      $('verdict').textContent = (ok ? 'Correct. ' : 'Not quite. ') + 'Verdict: ' + LABEL[q.a];
+      $('verdict').textContent = (ok ? L('Correct. ', 'Правильно. ') : L('Not quite. ', 'Не зовсім. ')) + L('Verdict: ', 'Вердикт: ') + LABEL[q.a];
       $('why').textContent = q.why;
-      $('next').textContent = i + 1 >= qs.length ? 'See result' : 'Next claim';
+      $('next').textContent = i + 1 >= qs.length ? L('See result', 'Результат') : L('Next claim', 'Далі');
     }
     function showDone() {
       if (st.last !== today) { st.streak = nextStreak({ last: st.last, streak: st.streak }, today); st.best = Math.max(st.best, st.streak); st.last = today; save(); }
       const r = results();
       $('game').hidden = true; $('done').hidden = false;
-      $('score').textContent = r.filter(Boolean).length + ' of ' + r.length + ' correct';
+      $('score').textContent = L(r.filter(Boolean).length + ' of ' + r.length + ' correct', 'Правильно: ' + r.filter(Boolean).length + ' з ' + r.length);
       $('grid').textContent = r.map((x) => (x ? '\u{1F7E9}' : '\u{1F7E5}')).join(' ');
       streakLine();
     }
@@ -81,7 +87,7 @@ const { lang } = Astro.params;
       const text = shareText(n, results(), location.origin + location.pathname);
       try {
         if (navigator.share) await navigator.share({ text });
-        else { await navigator.clipboard.writeText(text); $('share').textContent = 'Copied!'; }
+        else { await navigator.clipboard.writeText(text); $('share').textContent = L('Copied!', 'Скопійовано!'); }
       } catch (e) {}
     });
     streakLine();

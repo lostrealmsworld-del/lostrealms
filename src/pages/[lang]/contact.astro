@@ -3,19 +3,21 @@ import Base from '../../layouts/Base.astro';
 import { SITE } from '../../site.config.mjs';
 export function getStaticPaths() { return SITE.langs.map((lang) => ({ params: { lang } })); }
 const { lang } = Astro.params;
+const uk = lang === 'uk';
+const L = (en, u) => (uk ? u : en);
 const siteKey = '0x4AAAAAAGr0bo0TfNJHrA8_';
 ---
-<Base lang={lang} title="Contact" description="Send a message: questions, corrections or ideas for the next myth to dissect.">
+<Base lang={lang} title={L('Contact', 'Контакти')} description={L('Send a message: questions, corrections or ideas for the next myth to dissect.', 'Напишіть нам: запитання, виправлення або ідеї для наступного розтину.')}>
   <article class="prose">
-    <h1>Contact</h1>
-    <p>Questions, corrections or ideas for the next myth to dissect? Send us a message.</p>
+    <h1>{L('Contact', 'Контакти')}</h1>
+    <p>{L('Questions, corrections or ideas for the next myth to dissect? Send us a message.', 'Є запитання, виправлення або ідея для наступного розтину? Напишіть нам.')}</p>
     <form id="cf" class="gen">
-      <label>Name <input name="name" maxlength="80" autocomplete="name" /></label>
-      <label>Email, if you would like a reply <input name="email" type="email" maxlength="120" autocomplete="email" /></label>
-      <label>Message <textarea name="message" rows="6" maxlength="3000" required></textarea></label>
+      <label>{L('Name', 'Ім’я')} <input name="name" maxlength="80" autocomplete="name" /></label>
+      <label>{L('Email, if you would like a reply', 'Email, якщо хочете отримати відповідь')} <input name="email" type="email" maxlength="120" autocomplete="email" /></label>
+      <label>{L('Message', 'Повідомлення')} <textarea name="message" rows="6" maxlength="3000" required></textarea></label>
       <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp" />
       <div class="cf-turnstile" data-sitekey={siteKey}></div>
-      <div class="opts"><button type="submit">Send message</button></div>
+      <div class="opts"><button type="submit">{L('Send message', 'Надіслати')}</button></div>
       <p id="status" role="status"></p>
     </form>
   </article>
@@ -23,17 +25,20 @@ const siteKey = '0x4AAAAAAGr0bo0TfNJHrA8_';
   <script>
     const f = document.getElementById('cf');
     const st = document.getElementById('status');
+    const uk = document.documentElement.lang === 'uk';
+    const L = (en, u) => (uk ? u : en);
+    const ERR = { 'Please write a little more.': 'Напишіть трохи докладніше.', 'Please check the email address.': 'Перевірте адресу email.', 'Spam check failed. Please try again.': 'Перевірка на спам не пройшла. Спробуйте ще раз.' };
     f.addEventListener('submit', async (e) => {
       e.preventDefault();
-      st.textContent = 'Sending...';
+      st.textContent = L('Sending...', 'Надсилаємо...');
       const fd = new FormData(f);
       const body = { name: fd.get('name'), email: fd.get('email'), message: fd.get('message'), website: fd.get('website'), token: fd.get('cf-turnstile-response') };
       try {
         const r = await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
         const j = await r.json();
-        if (j.ok) { f.reset(); st.textContent = 'Thank you! Your message has arrived.'; }
-        else { st.textContent = j.error || 'Something went wrong.'; }
-      } catch { st.textContent = 'Network error. Please try again.'; }
+        if (j.ok) { f.reset(); st.textContent = L('Thank you! Your message has arrived.', 'Дякуємо! Повідомлення отримано.'); }
+        else { st.textContent = (uk ? ERR[j.error] : j.error) || L('Something went wrong.', 'Щось пішло не так.'); }
+      } catch { st.textContent = L('Network error. Please try again.', 'Помилка мережі. Спробуйте ще раз.'); }
       if (window.turnstile) window.turnstile.reset();
     });
   </script>

@@ -1,10 +1,10 @@
 ---
 import Base from '../../../layouts/Base.astro';
 import { SITE } from '../../../site.config.mjs';
-export function getStaticPaths() { return SITE.langs.map((lang) => ({ params: { lang } })); }
+export function getStaticPaths() { return [{ params: { lang: 'en' } }]; }
 const { lang } = Astro.params;
 ---
-<Base lang={lang} theme="vikings" title="Viking Name Generator" description="Enter your name and get a Viking name, a rank, a homeland and a grim fate. Free, no sign-up, and easy to share.">
+<Base lang={lang} alternates={[{ lang: 'en', href: '/en/vikings/name-generator/' }]} theme="vikings" title="Viking Name Generator" description="Enter your name and get a Viking name, a rank, a homeland and a grim fate. Free, no sign-up, and easy to share.">
   <article class="prose">
     <h1>Viking Name Generator</h1>
     <p>Type your name and the sagas will decide who you were in the Viking Age. Same name, same fate, so you can compare with friends.</p>
