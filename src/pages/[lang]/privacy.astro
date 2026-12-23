@@ -4,8 +4,20 @@ import { SITE } from '../../site.config.mjs';
 export function getStaticPaths() { return SITE.langs.map((lang) => ({ params: { lang } })); }
 const { lang } = Astro.params;
 ---
-<Base lang={lang} title="Privacy Policy" description="How this site handles visitor data.">
+<Base lang={lang} title={lang === 'uk' ? 'Конфіденційність' : 'Privacy Policy'} description={lang === 'uk' ? 'Як сайт поводиться з даними відвідувачів.' : 'How this site handles visitor data.'}>
   <article class="prose">
+    {lang === 'uk' ? (
+      <>
+        <h1>Політика конфіденційності</h1>
+        <p>Останнє оновлення: грудень 2026 року.</p>
+        <p>Сайт не просить створювати обліковий запис і не використовує рекламні cookie.</p>
+        <p>Ми використовуємо Cloudflare Web Analytics, щоб рахувати відвідування й бачити, які сторінки читають. Він не використовує cookie і не стежить за вами на інших сайтах.</p>
+        <p>Якщо ви користуєтеся формою зв’язку, ми зберігаємо повідомлення та введені вами дані. Вони потрібні лише для того, щоб прочитати лист і відповісти; на ваше прохання ми їх видалимо. Від спаму форму захищає Cloudflare Turnstile.</p>
+        <p>Сторінки розміщені на Cloudflare і завантажують шрифти з Google Fonts. Ці постачальники можуть обробляти технічні дані, зокрема IP-адресу, щоб доставити сторінку.</p>
+        <p>Якщо в майбутньому з’явиться реклама чи інші інструменти, ми оновимо цю сторінку до їх увімкнення.</p>
+      </>
+    ) : (
+      <>
     <h1>Privacy Policy</h1>
     <p>Last updated: December 2026.</p>
     <p>This site does not ask you to create an account and does not use advertising cookies.</p>
@@ -13,5 +25,7 @@ const { lang } = Astro.params;
     <p>If you use the contact form, we store the message and any details you type in it. We use them only to read your message and reply, and we delete them on request. The form is protected from spam by Cloudflare Turnstile.</p>
     <p>Pages are hosted by Cloudflare and load fonts from Google Fonts. These providers may process technical data such as your IP address to deliver the pages.</p>
     <p>If advertising or other tools are added in the future, this page will be updated before they are switched on.</p>
+  </>
+    )}
   </article>
 </Base>

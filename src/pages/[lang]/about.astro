@@ -4,10 +4,20 @@ import { SITE } from '../../site.config.mjs';
 export function getStaticPaths() { return SITE.langs.map((lang) => ({ params: { lang } })); }
 const { lang } = Astro.params;
 ---
-<Base lang={lang} title="About" description="About this project: dark myths, history and forgotten worlds.">
+<Base lang={lang} title={lang === 'uk' ? 'Про сайт' : 'About'} description={lang === 'uk' ? 'Про проєкт: темні міфи, історія та забуті світи.' : 'About this project: dark myths, history and forgotten worlds.'}>
   <article class="prose">
-    <h1>About</h1>
-    <p>{SITE.name} is an independent project about dark myths, history and forgotten worlds. Each section has its own look and its own stories, starting with the Vikings.</p>
-    <p>New articles and interactive features are added regularly.</p>
+    {lang === 'uk' ? (
+      <>
+        <h1>Про сайт</h1>
+        <p>{SITE.name} — незалежний проєкт про темні міфи, історію та забуті світи. Кожен розділ має власний вигляд і власні історії.</p>
+        <p>Нові статті та інтерактиви з’являються регулярно.</p>
+      </>
+    ) : (
+      <>
+        <h1>About</h1>
+        <p>{SITE.name} is an independent project about dark myths, history and forgotten worlds. Each section has its own look and its own stories, starting with the Vikings.</p>
+        <p>New articles and interactive features are added regularly.</p>
+      </>
+    )}
   </article>
 </Base>

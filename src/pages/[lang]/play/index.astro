@@ -3,21 +3,24 @@ import Base from '../../../layouts/Base.astro';
 import { SITE } from '../../../site.config.mjs';
 export function getStaticPaths() { return SITE.langs.map((lang) => ({ params: { lang } })); }
 const { lang } = Astro.params;
+const L = (en, uk) => (lang === 'uk' ? uk : en);
 ---
-<Base lang={lang} title="Play" description="Free browser games and quizzes: Daily Verdict, the Viking Name Generator and the Slavic Spirit Quiz. No sign-up.">
+<Base lang={lang} title={L('Play', 'Ігри')} description={L('Free browser games and quizzes: Daily Verdict, the Viking Name Generator and the Slavic Spirit Quiz. No sign-up.', 'Безкоштовні ігри в браузері: «Вердикт дня» та тест «Який ти слов’янський дух». Без реєстрації.')}>
   <section class="hero">
-    <h1>Play</h1>
-    <p>Free games and tools. No sign-up, no downloads.</p>
+    <h1>{L('Play', 'Ігри')}</h1>
+    <p>{L('Free games and tools. No sign-up, no downloads.', 'Безкоштовні ігри. Без реєстрації та завантажень.')}</p>
   </section>
   <section class="doors">
     <a class="door" href={`/${lang}/play/daily-verdict/`}>
-      <h3>Daily Verdict</h3><p>Three claims a day. Myth, fact or disputed? Build a streak.</p>
+      <h3>{L('Daily Verdict', 'Вердикт дня')}</h3><p>{L('Three claims a day. Myth, fact or disputed? Build a streak.', 'Три твердження щодня. Міф, факт чи спірно? Збирайте серію.')}</p>
     </a>
+    {lang === 'en' && (
     <a class="door" data-theme="vikings" href={`/${lang}/vikings/name-generator/`}>
       <h3>Viking Name Generator</h3><p>Find your name, rank and grim fate.</p>
     </a>
+    )}
     <a class="door" data-theme="slavs" href={`/${lang}/play/slavic-spirit-quiz/`}>
-      <h3>Which Slavic Spirit Are You?</h3><p>Six questions, five spirits from the old tales.</p>
+      <h3>{L('Which Slavic Spirit Are You?', 'Який ти слов’янський дух?')}</h3><p>{L('Six questions, five spirits from the old tales.', 'Шість запитань, п’ять духів зі старих оповідей.')}</p>
     </a>
   </section>
 </Base>

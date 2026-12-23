@@ -19,7 +19,7 @@ const stories = all.filter((a) => a.data.kind === 'autopsy');
 const annalsCount = all.filter((a) => a.data.kind === 'annals').length;
 const beastCount = all.filter((a) => a.data.kind === 'bestiary').length;
 ---
-<Base lang={lang} theme={theme} title={th.title} description={th.blurb}>
+<Base lang={lang} alternates={SITE.langs.filter((l) => themesFor(l).some((x) => x.id === theme && x.active)).map((l) => ({ lang: l, href: `/${l}/${theme}/` }))} theme={theme} title={th.title} description={th.blurb}>
   {th.banner ? (
     <section class="banner" style={`--img:url(${th.banner})`}>
       <div class="hero"><h1>{th.title}</h1><p>{th.blurb}</p></div>
