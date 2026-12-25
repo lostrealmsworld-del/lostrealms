@@ -1,0 +1,45 @@
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Battle test</title>
+<style>html,body{margin:0;height:100%;background:#0b1014;touch-action:none}#g{height:100%}</style></head><body><div id="g"></div>
+<script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
+<script>
+let D,lang='uk',S,extra=[];
+try{extra=JSON.parse(localStorage.getItem('ma_battle_cards'))||[]}catch(e){}
+const T=()=>D.text[lang], mix=a=>Phaser.Utils.Array.Shuffle(a.slice());
+class B extends Phaser.Scene{
+ preload(){this.load.image('m',D.monster.img)}
+ create(){this.menu()}
+ wipe(){this.children.list.slice().forEach(o=>o.destroy())}
+ txt(x,y,s,size=18,color='#e8e2d0',w=360){return this.add.text(x,y,s,{fontFamily:'Georgia,serif',fontSize:size+'px',color,align:'center',wordWrap:{width:w}}).setOrigin(.5)}
+ btn(x,y,w,h,s,fn,fill=0x24343d,size=18){const r=this.add.rectangle(x,y,w,h,fill).setStrokeStyle(2,0xb9a46a).setInteractive();this.txt(x,y,s,size,'#f3ead2',w-10);r.on('pointerdown',fn)}
+ pic(){const i=this.add.image(195,210,'m');i.setScale(390/i.width);return i}
+ menu(){this.wipe();this.pic();this.txt(195,390,T().title,26);
+  this.btn(195,465,300,56,T().clues,()=>this.start(true));this.btn(195,535,300,56,T().none,()=>this.start(false));
+  this.btn(195,640,120,40,'UK / EN',()=>{lang=lang=='uk'?'en':'uk';this.menu()})}
+ start(clue){let d=D.deck.concat(extra);if(clue){d.splice(0,2);d=d.concat(D.clue)}
+  S={hp:D.hero,foe:D.monster.hp,block:0,turn:0,draw:mix(d),pile:[],hand:[],en:0,stun:0,over:0};this.turn()}
+ take(n){while(n--){if(!S.draw.length){S.draw=mix(S.pile);S.pile=[]}if(S.draw.length)S.hand.push(S.draw.pop())}}
+ turn(){S.en=D.energy;S.block=0;this.take(D.hand);this.render()}
+ render(){this.wipe();this.img=this.pic();const t=T(),[k,v]=D.monster.plan[S.turn%D.monster.plan.length];
+  this.txt(195,24,t.foe+'  ♥ '+S.foe+'/'+D.monster.hp,20).setBackgroundColor('#0b1014cc');
+  this.txt(195,355,S.stun?t.stun:t.next+': '+t['i_'+k]+' '+v,19,'#ffb37a');
+  this.txt(195,395,t.hp+' ♥ '+S.hp+'   ⛨ '+S.block+'   '+t.en+' '+S.en,18);
+  S.hand.forEach((id,i)=>{const c=D.cards[id],n=S.hand.length,col=Math.min(4,n),x=50+(i%col)*97,y=485+Math.floor(i/col)*112;
+   this.btn(x,y,90,104,t.names[id]+'\n\n'+t.desc[id]+'\n● '+c.c,()=>this.play(i),c.c<=S.en?0x24343d:0x15191c,13)});
+  this.btn(195,668,220,46,t.end,()=>this.enemy(),0x5a2a22)}
+ pop(x,y,s,c){const a=this.txt(x,y,s,34,c);this.tweens.add({targets:a,y:y-60,alpha:0,duration:700,onComplete:()=>a.destroy()})}
+ play(i){const id=S.hand[i],c=D.cards[id];if(S.over||c.c>S.en)return;S.en-=c.c;S.pile.push(...S.hand.splice(i,1));
+  if(c.block)S.block+=c.block;if(c.stun)S.stun=1;if(c.draw)this.take(c.draw);if(c.dmg)S.foe=Math.max(0,S.foe-c.dmg);
+  this.render();if(c.dmg){this.pop(195,200,'-'+c.dmg,'#ff6b5a');this.img.setTint(0xff7766);this.time.delayedCall(150,()=>this.img.clearTint());this.tweens.add({targets:this.img,x:207,yoyo:true,repeat:2,duration:45})}
+  if(!S.foe)this.finish(true)}
+ enemy(){if(S.over)return;const [k,v]=D.monster.plan[S.turn%D.monster.plan.length];let hurt=0,heal=0;
+  if(!S.stun){if(k=='heal'){heal=v;S.foe=Math.min(D.monster.hp,S.foe+v)}else{hurt=Math.max(0,v-S.block);S.hp=Math.max(0,S.hp-hurt)}}
+  S.stun=0;S.turn++;S.pile.push(...S.hand);S.hand=[];
+  if(!S.hp)return this.finish(false);this.turn();
+  if(hurt){this.cameras.main.shake(250,.015);this.pop(195,400,'-'+hurt,'#ff6b5a')}if(heal)this.pop(195,200,'+'+heal,'#7ee08a')}
+ finish(win){S.over=1;this.time.delayedCall(500,()=>{this.wipe();const t=T();this.pic().setAlpha(win?.35:1);
+  this.txt(195,400,win?t.win:t.lose,22);
+  if(win){this.txt(195,470,t.pick,16);['salt','charm'].forEach((id,i)=>this.btn(100+i*190,545,170,90,t.names[id]+'\n'+t.desc[id],()=>{extra=extra.concat(id).slice(-4);try{localStorage.setItem('ma_battle_cards',JSON.stringify(extra))}catch(e){}this.menu()}))}
+  else this.btn(195,500,220,56,t.again,()=>this.menu())})}
+}
+fetch('battle.json').then(r=>r.json()).then(d=>{D=d;new Phaser.Game({type:Phaser.AUTO,parent:'g',width:390,height:700,backgroundColor:'#0b1014',scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},scene:B})});
+</script></body></html>

@@ -1,0 +1,9 @@
+{"hero":30,"energy":3,"hand":4,
+"monster":{"hp":66,"img":"/images/vodyanoy-water-spirit.webp","plan":[["hit",12],["drag",17],["hit",11],["heal",9]]},
+"cards":{"hit":{"c":1,"dmg":6},"def":{"c":1,"block":6},"charm":{"c":2,"block":12},"lore":{"c":0,"draw":2},"gift":{"c":1,"stun":1},"iron":{"c":2,"dmg":15},"salt":{"c":1,"dmg":4,"block":4}},
+"deck":["hit","hit","hit","hit","def","def","def","charm","lore","lore"],
+"clue":["gift","iron"],
+"text":{
+"uk":{"title":"Водяний біля млина","clues":"Зі знайденими уликами","none":"Без улик","hp":"Ви","foe":"Водяний","en":"Дії","end":"Кінець ходу","win":"Причина смерті: правильно прочитаний фольклор.","lose":"Ставок переміг. Справа відкрита знову.","again":"Ще раз","pick":"Візьміть карту в колоду:","next":"Задум","i_hit":"удар","i_drag":"тягне під воду","i_heal":"відновлюється","stun":"оглушений","names":{"hit":"Удар","def":"Захист","charm":"Оберіг","lore":"Знання","gift":"Дар мірошника","iron":"Залізо","salt":"Сіль"},"desc":{"hit":"6 шкоди","def":"блок 6","charm":"блок 12","lore":"+2 карти","gift":"він пропускає хід","iron":"15 шкоди","salt":"4 шкоди, блок 4"}},
+"en":{"title":"The Vodyanoy by the mill","clues":"With the clues found","none":"Without clues","hp":"You","foe":"Vodyanoy","en":"Actions","end":"End turn","win":"Cause of death: folklore, correctly read.","lose":"The pond wins. The case is open again.","again":"Again","pick":"Take a card into your deck:","next":"Intent","i_hit":"strike","i_drag":"drags you under","i_heal":"recovers","stun":"stunned","names":{"hit":"Strike","def":"Guard","charm":"Charm","lore":"Lore","gift":"Miller's gift","iron":"Iron","salt":"Salt"},"desc":{"hit":"6 damage","def":"block 6","charm":"block 12","lore":"+2 cards","gift":"he skips a turn","iron":"15 damage","salt":"4 damage, block 4"}}
+}}
