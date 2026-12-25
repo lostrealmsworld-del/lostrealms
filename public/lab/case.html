@@ -1,0 +1,19 @@
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Case test</title>
+<style>body{margin:0 auto;max-width:430px;background:#0b1014;color:#e8e2d0;font:17px/1.4 Georgia,serif;text-align:center}.pic{position:relative}.pic img{width:100%;display:block}h1{font-size:21px;margin:10px}p{margin:10px 14px}
+button{font:inherit;display:block;width:92%;margin:8px auto;padding:12px;background:#24343d;color:#f3ead2;border:2px solid #b9a46a}
+.spot{position:absolute;width:56px;height:56px;margin:-28px;padding:0;border-radius:50%;background:#b9a46a33;animation:p 1.4s infinite alternate}.spot.done{animation:none;border-color:#7ee08a;background:none}@keyframes p{to{box-shadow:0 0 16px #ffd77a}}</style></head><body><div id="a"></div>
+<script>
+const $=document.getElementById('a');let T,S={found:[],told:0,who:''};
+try{Object.assign(S,JSON.parse(localStorage.getItem('ma_case1')))}catch(e){}
+const save=()=>{try{localStorage.setItem('ma_case1',JSON.stringify(S))}catch(e){}};
+function view(img,title,text,buttons){$.innerHTML=`<h1>${title}</h1>`+(img?`<div class="pic"><img src="/images/${img}.webp" alt=""></div>`:'')+`<p id="t">${text}</p>`;buttons.forEach(([l,f])=>{const b=document.createElement('button');b.textContent=l;b.onclick=f;$.append(b)});scrollTo(0,0)}
+function map(){view('game-village-map',T.village,T.intro+' '+T.count+S.found.length+'/4',[[T.bank,bank],[T.miller,()=>miller()],[T.decide,decide]])}
+function bank(){view('game-mill-bank',T.bank,T.look,[[T.back,map]]);const box=$.querySelector('.pic');
+ T.spots.forEach(([x,y,text],i)=>{const b=document.createElement('button');b.className='spot'+(S.found.includes(i)?' done':'');b.setAttribute('aria-label',i+1);b.style.left=x+'%';b.style.top=y+'%';
+ b.onclick=()=>{if(!S.found.includes(i))S.found.push(i);save();b.classList.add('done');const t=document.getElementById('t');t.textContent=text;t.scrollIntoView({block:'nearest'})};box.append(b)})}
+function miller(say){const q=[[T.q1,()=>miller(T.a1)],[T.q2,()=>miller(T.a2)]];if(S.found.includes(3))q.push([T.q3,()=>{S.told=1;save();miller(T.a3)}]);view('game-miller',T.miller,say||T.hello,[...q,[T.back,map]])}
+function decide(){if(S.found.length<2)return view('',T.decide,T.early,[[T.back,map]]);
+ view('',T.decide,T.who,T.names.map((n,i)=>[n,()=>{const c=[];if(S.told)c.push('gift');if(i==0)c.push('iron');S.who=i;save();view('',n,i==0?T.right:T.wrong,[[T.fight,()=>location.href='battle?c='+c.join(',')],[T.back,map]])}]))}
+fetch('case.json').then(r=>r.json()).then(d=>{T=d.uk;
+ if(new URLSearchParams(location.search).has('won')){const n=S.done?0:30;S.done=1;save();view('game-village-map',T.closed,T.reward+(n?' '+T.coins:''),[[T.again,()=>{S={found:[],told:0,who:'',done:1};save();location.href='case'}]])}else map()});
+</script></body></html>
