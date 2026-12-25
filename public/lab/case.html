@@ -1,19 +1,33 @@
 <!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Case test</title>
-<style>body{margin:0 auto;max-width:430px;background:#0b1014;color:#e8e2d0;font:17px/1.4 Georgia,serif;text-align:center}.pic{position:relative}.pic img{width:100%;display:block}h1{font-size:21px;margin:10px}p{margin:10px 14px}
-button{font:inherit;display:block;width:92%;margin:8px auto;padding:12px;background:#24343d;color:#f3ead2;border:2px solid #b9a46a}
-.spot{position:absolute;width:56px;height:56px;margin:-28px;padding:0;border-radius:50%;background:#b9a46a33;animation:p 1.4s infinite alternate}.spot.done{animation:none;border-color:#7ee08a;background:none}@keyframes p{to{box-shadow:0 0 16px #ffd77a}}</style></head><body><div id="a"></div>
+<style>body{margin:0 auto;max-width:430px;background:#0b1014;color:#e8e2d0;font:17px/1.45 Georgia,serif;text-align:center}.pic{position:relative}.pic img{width:100%;display:block}h1{font-size:21px;margin:10px}p{margin:10px 14px}small{display:block;color:#b9a46a}
+button{font:inherit;display:block;width:92%;margin:8px auto;padding:11px;background:#24343d;color:#f3ead2;border:2px solid #b9a46a}button:disabled{opacity:.4}
+.spot{position:absolute;width:64px;height:64px;margin:-32px;padding:0;background:none;border:0}</style></head><body><div id="a"></div>
 <script>
-const $=document.getElementById('a');let T,S={found:[],told:0,who:''};
-try{Object.assign(S,JSON.parse(localStorage.getItem('ma_case1')))}catch(e){}
-const save=()=>{try{localStorage.setItem('ma_case1',JSON.stringify(S))}catch(e){}};
-function view(img,title,text,buttons){$.innerHTML=`<h1>${title}</h1>`+(img?`<div class="pic"><img src="/images/${img}.webp" alt=""></div>`:'')+`<p id="t">${text}</p>`;buttons.forEach(([l,f])=>{const b=document.createElement('button');b.textContent=l;b.onclick=f;$.append(b)});scrollTo(0,0)}
-function map(){view('game-village-map',T.village,T.intro+' '+T.count+S.found.length+'/4',[[T.bank,bank],[T.miller,()=>miller()],[T.decide,decide]])}
-function bank(){view('game-mill-bank',T.bank,T.look,[[T.back,map]]);const box=$.querySelector('.pic');
- T.spots.forEach(([x,y,text],i)=>{const b=document.createElement('button');b.className='spot'+(S.found.includes(i)?' done':'');b.setAttribute('aria-label',i+1);b.style.left=x+'%';b.style.top=y+'%';
- b.onclick=()=>{if(!S.found.includes(i))S.found.push(i);save();b.classList.add('done');const t=document.getElementById('t');t.textContent=text;t.scrollIntoView({block:'nearest'})};box.append(b)})}
-function miller(say){const q=[[T.q1,()=>miller(T.a1)],[T.q2,()=>miller(T.a2)]];if(S.found.includes(3))q.push([T.q3,()=>{S.told=1;save();miller(T.a3)}]);view('game-miller',T.miller,say||T.hello,[...q,[T.back,map]])}
-function decide(){if(S.found.length<2)return view('',T.decide,T.early,[[T.back,map]]);
- view('',T.decide,T.who,T.names.map((n,i)=>[n,()=>{const c=[];if(S.told)c.push('gift');if(i==0)c.push('iron');S.who=i;save();view('',n,i==0?T.right:T.wrong,[[T.fight,()=>location.href='battle?c='+c.join(',')],[T.back,map]])}]))}
-fetch('case.json').then(r=>r.json()).then(d=>{T=d.uk;
- if(new URLSearchParams(location.search).has('won')){const n=S.done?0:30;S.done=1;save();view('game-village-map',T.closed,T.reward+(n?' '+T.coins:''),[[T.again,()=>{S={found:[],told:0,who:'',done:1};save();location.href='case'}]])}else map()});
+const A=document.getElementById('a');let D,S,H;
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const fresh=()=>({f:[],a:4,c:20,n:'map',p:''});
+S=load('ma_case2',fresh());H=load('ma_hero',{xp:0,loot:[],rep:0});
+const has=x=>S.f.includes(x),add=x=>{if(x&&!has(x))S.f.push(x)},save=()=>put('ma_case2',S);
+function status(){return `<small>${D.ui.day}: ${S.a} · ${D.ui.coins}: ${S.c} · ${D.ui.level} ${1+Math.floor(H.xp/50)} · ${D.ui.rep} ${H.rep}</small>`}
+function ok(o){return(!o.need||o.need.split(' ').every(has))&&(!o.two||o.two.split(' ').filter(has).length>1)&&(!o.no||!has(o.no))&&(!o.act||S.a>0)&&(!o.coin||S.c+o.coin>=0)}
+function btn(t,f,off){const b=document.createElement('button');b.textContent=t;b.disabled=off;b.onclick=f;A.append(b)}
+function show(id,say){const n=D.nodes[id];S.n=id;save();
+ A.innerHTML=`<h1>${n.title}</h1>${status()}`+(n.img?`<div class="pic"><img src="/images/${n.img}.webp" alt=""></div>`:'')+`<p id="t">${say||n.text}</p>`;
+ (n.spots||[]).forEach(([x,y,text,flag])=>{const b=document.createElement('button');b.className='spot';b.setAttribute('aria-label',flag);b.style.left=x+'%';b.style.top=y+'%';
+  b.onclick=e=>{e.stopPropagation();add(flag);save();const t=document.getElementById('t');t.textContent=text;t.scrollIntoView({block:'nearest'})};A.querySelector('.pic').append(b)});
+ if(n.spots)A.querySelector('.pic').onclick=()=>document.getElementById('t').textContent=D.ui.nothing;
+ (n.opts||[]).filter(o=>o.show||ok(o)).forEach(o=>btn(o.t,()=>pick(o,id),!ok(o)));
+ if(id=='map'){if(H.loot.length)A.insertAdjacentHTML('beforeend',`<p>${D.ui.bag}: ${H.loot.map(l=>l[0]+' ('+l[1]+')').join(', ')}</p>`);btn(D.ui.reset,()=>{S=fresh();save();show('map')})}
+ scrollTo(0,0)}
+function pick(o,from){if(o.act)S.a--;if(o.coin)S.c+=o.coin;add(o.set);
+ if(o.fight){S.p=o.fight;save();const c=H.loot.map(l=>l[2]);if(has('gift'))c.push('gift');if(has('rule'))c.push('iron');location.href='battle?c='+c.slice(-5).join(',');return}
+ if(o.end)return end(o.end);
+ show(o.go||from,o.say)}
+function end(id){const e=D.ends[id];S.n='map';S.p='';
+ const first=!has('done');add('done');save();
+ if(first){H.xp+=e.xp;H.rep+=e.rep;if(e.loot&&!H.loot.some(l=>l[0]==e.loot[0]))H.loot.push(e.loot);put('ma_hero',H)}
+ A.innerHTML=`<h1>${e.title}</h1><p>${e.text}</p><p>+${e.xp} XP · ${D.ui.rep} ${e.rep>0?'+':''}${e.rep}${e.loot?'<br>'+D.ui.got+': '+e.loot[0]+' ('+e.loot[1]+')':''}</p>`;
+ btn(D.ui.reset,()=>{S=fresh();save();show('map')});scrollTo(0,0)}
+fetch('case.json').then(r=>r.json()).then(d=>{D=d;const won=new URLSearchParams(location.search).has('won');history.replaceState(null,'','case');
+ if(won&&S.p)end(S.p);else show(D.nodes[S.n]?S.n:'map')});
 </script></body></html>
